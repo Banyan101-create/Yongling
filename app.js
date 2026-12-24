@@ -189,7 +189,7 @@ float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)
 float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 grade(vec3 col,float r2,vec2 q){float l=lm(col);
  vec3 o=pow(col,vec3(.95));o=mix(o,o*o*(3.-2.*o),.24);o=mix(vec3(lm(o)),o,1.12);o*=1.-.07*smoothstep(.3,1.2,r2);
- vec3 u=pow(col,vec3(.93));u=mix(u,u*u*(3.-2.*u),.3);u=mix(vec3(lm(u)),u,1.1);float lamp=exp(-r2*1.5);u*=mix(vec3(.80,.76,.73),vec3(1.07,1.,.89),lamp);
+ vec3 u=pow(col,vec3(.90));u=mix(u,u*u*(3.-2.*u),.12);u=mix(vec3(lm(u)),u,.97);float lamp=exp(-r2*1.3);u*=mix(vec3(.95,.94,.93),vec3(1.05,1.025,.98),lamp);
  vec3 c=mix(o,u,ind);
  if(ngt>.001){float pool=exp(-dot(q*vec2(.9,1.25),q*vec2(.9,1.25))*3.4);vec3 n=pow(col,vec3(1.4))*mix(vec3(.06,.072,.11),vec3(1.0,.66,.38),pool);c=mix(c,n,ngt);}
  return c;}
@@ -244,7 +244,7 @@ let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
 function nw(){return{s:0,n:0,r:0,b:null}}
-const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=4':k==='md'?'md/'+id+'.webp?v=7':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+'.webp?v=7';
+const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=5':k==='md'?'md/'+id+'.webp?v=8':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+'.webp?v=8';
 const slotOf=(id,k)=>k==='lo'||k==='md'?st(id)[k]:st(id).t[k];
 function nextOf(id,d=dirR){const L=MAIN.includes(id)?MAIN:RING;return L[L.indexOf(id)+d]}
 /* direction you will face on arriving at `to` from `from` */
