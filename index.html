@@ -8,9 +8,9 @@
 <script>
 /* Every file exists on several servers. Ask the quickest, and if it dawdles ask the next one too; whoever answers first wins. */
 (function(){
-var G='/gh/Banyan101-create/Yongling@dfd36ca6c89edd3cc498d3a903cfc52ab8825bf4/',H=[['https://gcore.jsdelivr.net'+G,900],['https://cdn.jsdelivr.net'+G,1000],['https://fastly.jsdelivr.net'+G,1100],['',2600]].map(function(a){return{b:a[0],t:a[1],n:0}});
+var R='/gh/Banyan101-create/Yongling@',G=R+'0591866af30474064f5e237d9bc320bcb2daee02/',GP=R+'a24b1a77e759d641e89ffd233d77cb359488857c/',H=[['https://gcore.jsdelivr.net',900],['https://cdn.jsdelivr.net',1000],['https://fastly.jsdelivr.net',1100],['',2600]].map(function(a){return{b:a[0],t:a[1],n:0}});
 function order(){return H.slice().sort(function(a,b){return a.t-b.t})}
-function one(h,p,ac,hi){var t=performance.now();return fetch(h.b+(h.b?p.split('?')[0]:p),{signal:ac&&ac.signal,priority:hi?'high':'auto'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.blob()}).then(function(b){var d=(performance.now()-t)*Math.min(3,Math.max(.4,4e4/Math.max(b.size,8e3)));h.t=h.n++?h.t*.6+d*.4:d;return b})}
+function one(h,p,ac,hi){var t=performance.now();return fetch(h.b?h.b+(p.slice(0,5)==='pano/'?GP:G)+p.split('?')[0]:p,{signal:ac&&ac.signal,priority:hi?'high':'auto'}).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.blob()}).then(function(b){var d=(performance.now()-t)*Math.min(3,Math.max(.4,4e4/Math.max(b.size,8e3)));h.t=h.n++?h.t*.6+d*.4:d;return b})}
 var net=window.__net=function(p,sig,hi,all){return new Promise(function(yes,no){var L=order(),i=0,live=0,done=false,acs=[],run=[],tm,err;
  function stop(){done=true;clearTimeout(tm);acs.forEach(function(a){try{a.abort()}catch(e){}})}
  function next(){clearTimeout(tm);if(done||i>=L.length)return;var h=L[i++],ac=window.AbortController?new AbortController():null;if(ac)acs.push(ac);live++;var me=[h,performance.now()];run.push(me);
@@ -18,16 +18,16 @@ var net=window.__net=function(p,sig,hi,all){return new Promise(function(yes,no){
   if(i<L.length)tm=setTimeout(function(){if(!done){h.t=Math.min(3e4,h.t*1.5+300);next()}},all?0:Math.max(1400,Math.min(5000,h.t*2.6)))}
  if(sig){if(sig.aborted)return no(new DOMException('','AbortError'));sig.addEventListener('abort',function(){if(!done){stop();no(new DOMException('','AbortError'))}})}
  next()})};
-net.at=function(){return order()[0].b};net.hosts=H;
+net.at=function(){var b=order()[0].b;return b?b+G:''};net.hosts=H;
 if(!window.fetch||!window.Promise){return}
 /* the program, raced everywhere at once; it also shows which server is quickest from here */
-var P=window.__pre={},h=location.hash.slice(1),id=/^p\d{2,3}$/.test(h)?h:'p01',app=net('app.js?v=dfd36ca6c89edd3cc498d3a903cfc52ab8825bf4',null,1,1).then(function(b){return b.text()});
+var P=window.__pre={},h=location.hash.slice(1),id=/^p\d{2,3}$/.test(h)?h:'p01',app=net('app.js?v=0591866af30474064f5e237d9bc320bcb2daee02',null,1,1).then(function(b){return b.text()});
 function pre(u){P[u]=net(u,null,1);P[u].catch(function(){})}
-pre('th/'+id+'.jpg?v=4');pre('md/'+id+'.webp?v=4');
-if(id==='p01')['10','20','11','21'].forEach(function(k){pre('pano/p01/'+k+'.webp?v=6')});
+pre('th/'+id+'.jpg?v=4');pre('md/'+id+'.webp?v=7');
+if(id==='p01')['10','20','11','21'].forEach(function(k){pre('pano/p01/'+k+'.webp?v=7')});
 [['500','normal','g500'],['400','italic','g400i'],['400','normal','g400']].forEach(function(f){net('fonts/'+f[2]+'.woff2',null,1).then(function(b){return b.arrayBuffer()}).then(function(a){return new FontFace('EB Garamond',a,{weight:f[0],style:f[1]}).load()}).then(function(x){document.fonts.add(x)}).catch(function(){})});
 function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
-app.then(function(t){ready(function(){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s)})},function(){ready(function(){var s=document.createElement('script');s.src='app.js?v=dfd36ca6c89edd3cc498d3a903cfc52ab8825bf4';s.onerror=function(){document.body.insertAdjacentHTML('beforeend','<div class="err" role="alert"><b>The gate would not open</b><p>The tour could not be loaded. Check your connection and try again.</p><button onclick="location.reload()">Try again</button></div>')};document.body.appendChild(s)})})
+app.then(function(t){ready(function(){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s)})},function(){ready(function(){var s=document.createElement('script');s.src='app.js?v=0591866af30474064f5e237d9bc320bcb2daee02';s.onerror=function(){document.body.insertAdjacentHTML('beforeend','<div class="err" role="alert"><b>The gate would not open</b><p>The tour could not be loaded. Check your connection and try again.</p><button onclick="location.reload()">Try again</button></div>')};document.body.appendChild(s)})})
 })();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='5' fill='%23b3301c'/%3E%3Crect x='8' y='8' width='48' height='48' rx='2' fill='none' stroke='%23fbeee0' stroke-width='2.5'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23fbeee0' font-family='serif'%3E%E9%99%B5%3C/text%3E%3C/svg%3E">
@@ -46,12 +46,12 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 svg{display:block}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#c.can{cursor:pointer}#c.drag{cursor:grabbing}
 .veil{position:fixed;left:0;right:0;pointer-events:none;transition:opacity .9s}
-.veil.t{top:0;height:150px;background:linear-gradient(rgba(6,4,3,.5),transparent)}
-.veil.b{bottom:0;height:min(430px,58vh);background:radial-gradient(78% 100% at 0 100%,rgba(6,4,3,.86),rgba(6,4,3,.5) 42%,transparent 74%)}
+.veil.t{top:0;height:110px;background:linear-gradient(rgba(6,4,3,.42),transparent)}
+.veil.b{bottom:0;height:min(430px,58vh);background:radial-gradient(52% 86% at 0 100%,rgba(6,4,3,.8),rgba(6,4,3,.42) 46%,transparent 78%)}
 #bar{position:fixed;left:0;right:0;top:0;height:2px;z-index:9;background:linear-gradient(90deg,transparent,#e6c891 60%,#fff6df);transform-origin:0 50%;transform:scaleX(0);opacity:0;transition:transform .5s var(--e),opacity .5s}#bar.on{opacity:1}
 /* floating islands. The glass itself is drawn in the scene, so these hold only the content */
 .g{position:fixed;z-index:6}
-#mark{position:fixed;z-index:6;left:var(--m);top:20px;height:56px;display:flex;align-items:center;gap:2px;filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+#mark{position:fixed;z-index:6;left:var(--m);top:20px;height:56px;display:flex;align-items:center;gap:2px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.75)) drop-shadow(0 2px 12px rgba(0,0,0,.6))}
 #mark svg{height:42px;width:auto;fill:url(#gm)}
 #cap{left:50%;top:20px;transform:translateX(-50%);height:56px;border-radius:28px;display:flex;align-items:center;gap:26px;padding:0 26px}
 .ch{display:flex;align-items:center;gap:12px;height:100%}
@@ -180,7 +180,7 @@ body.entered #cap2{transition-delay:0s}
  :root{--m:16px}
  #mark{top:max(12px,env(safe-area-inset-top));height:52px}#mark svg{height:34px}
  #cap{display:none}#tools{top:max(12px,env(safe-area-inset-top));height:52px;border-radius:26px;padding:0 4px;gap:0}
- .veil.b{height:52vh;background:linear-gradient(transparent,rgba(6,4,3,.4) 45%,rgba(6,4,3,.86))}.veil.t{height:120px}
+ .veil.b{height:36vh;background:linear-gradient(transparent,rgba(6,4,3,.46) 46%,rgba(6,4,3,.82))}.veil.t{height:96px}
  #cap2{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 4px);right:16px;max-width:none}
  .zh{font-size:27px}.ti{font-size:41px;margin:3px 0 7px -2px;max-width:calc(100% - 20px)}.nn{font-size:17px}#more{margin-top:12px;height:56px}
  .wd{display:none}.wp{display:inline}#cBar{display:block;height:2px;margin-top:12px;width:132px;border-radius:1px;background:linear-gradient(90deg,#b98d4a,#fbe9c4);transform-origin:0 50%;transition:transform .9s var(--e)}#cTr{position:relative;width:132px;height:2px;background:rgba(245,237,221,.24);margin-top:12px;border-radius:1px}#cTr #cBar{position:absolute;inset:0;margin:0}

@@ -188,8 +188,8 @@ vec2 lim;vec3 s(vec2 u){return texture(t,clamp(u,vec2(0.),vec2(1.)-tpx)*uvS).rgb
 float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
 float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 grade(vec3 col,float r2,vec2 q){float l=lm(col);
- vec3 o=mix(col,col*col*(3.-2.*col),.22);o=mix(vec3(lm(o)),o,1.1);o*=mix(vec3(.95,.975,1.03),vec3(1.01,.985,.93),smoothstep(.15,.75,l));o*=1.-.24*smoothstep(.2,1.1,r2);
- vec3 u=mix(col,col*col*(3.-2.*col),.5);u=mix(vec3(lm(u)),u,1.1);float lamp=exp(-r2*2.1);u*=mix(vec3(.52,.47,.47),vec3(1.05,.94,.76),lamp);u=mix(u,1.-exp(-u*1.55),smoothstep(.6,1.,l)*.35);
+ vec3 o=pow(col,vec3(.95));o=mix(o,o*o*(3.-2.*o),.24);o=mix(vec3(lm(o)),o,1.12);o*=1.-.07*smoothstep(.3,1.2,r2);
+ vec3 u=pow(col,vec3(.93));u=mix(u,u*u*(3.-2.*u),.3);u=mix(vec3(lm(u)),u,1.1);float lamp=exp(-r2*1.5);u*=mix(vec3(.80,.76,.73),vec3(1.07,1.,.89),lamp);
  vec3 c=mix(o,u,ind);
  if(ngt>.001){float pool=exp(-dot(q*vec2(.9,1.25),q*vec2(.9,1.25))*3.4);vec3 n=pow(col,vec3(1.4))*mix(vec3(.06,.072,.11),vec3(1.0,.66,.38),pool);c=mix(c,n,ngt);}
  return c;}
@@ -238,12 +238,13 @@ const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 /* ---------- photos ----------
    Every stop is one picture kept on the graphics card (a "plate"). A small preview goes down first, then 32 sharp tiles are laid on top,
    starting with the ones you are looking at. So the part in front of you is sharp long before the whole photo has arrived. */
-const TW=2576,TH=1288,TL=322,NC=8,NR=4,PRE=window.__pre||{},net=window.__net,T={},jobs=[],ups=[],flying=new Map();
+/* full size is 5152 x 2576; the few devices that cannot hold that get half */
+const HD=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=6000&&(navigator.deviceMemory||8)>2,TW=HD?5152:2576,TH=TW/2,NC=8,NR=4,TL=TW/NC,HW=1288,PRE=window.__pre||{},net=window.__net,T={},jobs=[],ups=[],flying=new Map();
 let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=true,ctxLost=false,focusAt=performance.now(),loadLog={};
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
 function nw(){return{s:0,n:0,r:0,b:null}}
-const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=4':k==='md'?'md/'+id+'.webp?v=4':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+'.webp?v=6';
+const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=4':k==='md'?'md/'+id+'.webp?v=7':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+'.webp?v=7';
 const slotOf=(id,k)=>k==='lo'||k==='md'?st(id)[k]:st(id).t[k];
 function nextOf(id,d=dirR){const L=MAIN.includes(id)?MAIN:RING;return L[L.indexOf(id)+d]}
 /* direction you will face on arriving at `to` from `from` */
@@ -308,12 +309,12 @@ function layPieces(now){let n=0;while(ups.length&&n<(moving?1:3)){const{w,s,b}=u
 function around(k){const c=k%NC,r=(k/NC)|0,a=[r*NC+(c+NC-1)%NC,r*NC+(c+1)%NC];if(r>0)a.push(k-NC);if(r<NR-1)a.push(k+NC);return a}
 function rim(q,k){const c=k%NC,r=(k/NC)|0,o=n=>q.t[n].on?0:1;return[o(r*NC+(c+NC-1)%NC),o(r*NC+(c+1)%NC),r>0?o(k-NC):0,r<NR-1?o(k+NC):0]}
 function mkPlate(w,h){const lv=Math.floor(Math.log2(w))+1,p=mkRT(w,h,lv,true);gl.bindTexture(gl.TEXTURE_2D,p.t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,0);if(ANI)gl.texParameterf(gl.TEXTURE_2D,ANI.TEXTURE_MAX_ANISOTROPY_EXT,anisoMax);p.mip=0;p.has=false;p.lv=lv;return p}
-function growPlate(id,half){const q=st(id),o=q.pl;if(o&&(half||o.w===TW))return;const p=mkPlate(half?TW/2:TW,half?TH/2:TH);
+function growPlate(id,half){const q=st(id),o=q.pl;if(o&&(half||o.w===TW))return;const p=mkPlate(half?HW:TW,half?HW/2:TH);
  if(o){if(o.has){const u=use(P.blit);target(p);tex(0,o.t,u.t);gl.uniform4f(u.src,0,0,1,1);gl.uniform4f(u.dst,0,0,p.w,p.h);gl.uniform1f(u.cub,1);gl.uniform1f(u.al,1);tri();p.has=true}
   for(const j of jobs)if(j.pl===o){j.pl=p;if(!j.wait)j.d=0}if(pA===o)pA=p;if(pB===o)pB=p;o.dead=1;rmRT(o)}
  q.pl=p;dirty=true;
  /* phones keep fewer full-size plates */
- const full=Object.keys(T).filter(i=>T[i].pl&&T[i].pl.w===TW&&T[i].pl!==pA&&T[i].pl!==pB&&i!==id);while(full.length>(small?0:2))dropPlate(full.shift())}
+ const full=Object.keys(T).filter(i=>T[i].pl&&T[i].pl.w===TW&&T[i].pl!==pA&&T[i].pl!==pB&&i!==id);while(full.length>(small||HD?0:2))dropPlate(full.shift())}
 function dropPlate(id){const q=T[id];if(q.ed){q.ed.forEach(t=>gl.deleteTexture(t));q.ed=null}q.pl.dead=1;rmRT(q.pl);q.pl=null;for(const s of[q.lo,q.md,...q.t]){s.on=0;if(s.s===4)s.s=s.b?2:0}}
 function mips(now){for(const p of[pA,pB])if(p&&!p.mip&&p.has&&now-(p.at||0)>220){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,p.t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,p.lv-1);gl.generateMipmap(gl.TEXTURE_2D);p.mip=1;dirty=true}}
 const gpuMB=()=>Object.values(T).reduce((a,q)=>a+(q.pl?q.pl.w*q.pl.h*4*1.333:0),0)/1e6+(rt?rt.w*rt.h*4/1e6:0);
@@ -580,7 +581,7 @@ function draw(now,still,force){if(!pA)return;setCam();const sc=still||force?1:SC
   /* a small soft copy for the glass */
   const sx=vw/rt.w,sy=vh/rt.h;u=use(P.blur);for(const[src,dst,dx,dy,a,b]of[[rt,g1,1/g1.w,0,sx,sy],[g1,g2,0,1/g1.h,1,1],[g2,g1,1.7/g1.w,0,1,1],[g1,g2,0,1.7/g1.h,1,1]]){target(dst);tex(0,src.t,u.t);gl.uniform2f(u.res,dst.w,dst.h);gl.uniform2f(u.dv,dx,dy);gl.uniform2f(u.uvS,a,b);tri()}}
  const S0=draw.s||1;u=use(P.comp);target(null);tex(0,rt.t,u.t);tex(1,g2.t,u.g);gl.uniform2f(u.res,canvas.width,canvas.height);gl.uniform2f(u.uvS,Math.round(rt.w*S0)/rt.w,Math.round(rt.h*S0)/rt.h);gl.uniform2f(u.tpx,1/(rt.w*S0),1/(rt.h*S0));gl.uniform2f(u.ctr,.5+cardS/2,.5+cardV/2+(introOn?.03:0));
- gl.uniform1f(u.off,Math.max(1,Math.min(2.4,rt.h*S0/2*pmy*D2R/(TW/360)*.5)));gl.uniform1f(u.k,mb>.004?0:.62);gl.uniform1f(u.mb,mb);gl.uniform1f(u.dim,dim);gl.uniform1f(u.ind,ind);gl.uniform1f(u.ngt,night);gl.uniform1f(u.dpr,dpr);gl.uniform4fv(u.R,gBuf);gl.uniform2fv(u.Q,qBuf);tri();
+ gl.uniform1f(u.off,Math.max(1,Math.min(2.4,rt.h*S0/2*pmy*D2R/(TW/360)*.5)));gl.uniform1f(u.k,mb>.004?0:HD?.4:.62);gl.uniform1f(u.mb,mb);gl.uniform1f(u.dim,dim);gl.uniform1f(u.ind,ind);gl.uniform1f(u.ngt,night);gl.uniform1f(u.dpr,dpr);gl.uniform4fv(u.R,gBuf);gl.uniform2fv(u.Q,qBuf);tri();
  over=false;if(pano){placeHots();draw.n=(draw.n||0)+1;if((still||draw.n%4===0)&&mapP.classList.contains('on'))updCone()}}
 
 /* ---------- opening ---------- */
@@ -606,6 +607,6 @@ const bootT=setInterval(()=>{if(opened)return clearInterval(bootT);onPiece();con
 addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(S[id]&&id!==cur)go(id)});
 /* timing helper used for testing: draws n full frames and waits for the graphics card after each */
 function bench(n=120){const px=new Uint8Array(4),T0=[];const y=yaw;for(let i=0;i<n;i++){const a=performance.now();yaw=y+i*.4;dirty=true;draw(a,true,true);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);T0.push(performance.now()-a)}yaw=y;dirty=true;T0.sort((a,b)=>a-b);return{median:+T0[n>>1].toFixed(2),p95:+T0[n*.95|0].toFixed(2),canvas:[canvas.width,canvas.height]}}
-window.yl={startTour:enter,go,setAuto,bench,get st(){return{cur,yaw,pitch,fov,aCur,busy,lvl,sharp:sharpNow(),tw:sharpNow()?TW:0,all:cur?st(cur).t.filter(s=>s.s===4).length:0,md:cur?st(cur).md.s===4:false,gpu:Math.round(gpuMB()),kbps:Math.round(kbps),log:loadLog}},set(y,p,f){vy=vp=rx=ry=0;yaw=y;pitch=p;if(f)fov=f;dirty=true},openHow,closeHow,openCU,closeCU,showPlace,showMap};
+window.yl={startTour:enter,go,setAuto,bench,get st(){return{cur,yaw,pitch,fov,aCur,busy,lvl,sharp:sharpNow(),tw:sharpNow()?2576:0,px:TW,all:cur?st(cur).t.filter(s=>s.s===4).length:0,md:cur?st(cur).md.s===4:false,gpu:Math.round(gpuMB()),kbps:Math.round(kbps),log:loadLog}},set(y,p,f){vy=vp=rx=ry=0;yaw=y;pitch=p;if(f)fov=f;dirty=true},openHow,closeHow,openCU,closeCU,showPlace,showMap};
 raf=requestAnimationFrame(frame);pump();
 }
