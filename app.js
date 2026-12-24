@@ -34,11 +34,11 @@ p07:{k:'Stop 7',zh:'地宫入口',en:'The way in',p:[0,48],
 p08:{k:'Stop 8',zh:'通道',en:'The passage',p:[0,55],
  p:'This lit passage is today’s visitor route through the side of the mound to the original tomb door. It was dug in 2015.',
  a:'Walking into a hill through a tunnel, like a mine. The soil above you is part of the mound.',
- links:{p07:0.75,p09:0.13}},
+ links:{p07:0.631,p09:0.13}},
 p09:{k:'Stop 9',zh:'通道',en:'Arches everywhere',p:[0,64],
  p:'Even this passage has a rounded roof. Arches turn up everywhere here because they are the strongest simple shape for holding up heavy earth.',
  a:'An egg is hard to crush end-on for the same reason. The curve spreads the push around instead of letting it snap the middle.',
- links:{p08:0.578,p10:0.972},hot:[{u:.045,v:.4,info:'how'}]},
+ links:{p08:0.507,p10:0.972},hot:[{u:.045,v:.4,info:'how'}]},
 p10:{k:'Stop 10',zh:'墓门',en:'The tomb door',p:[0,71],
  p:'The tomb was found in 1940 and was first thought to be the “lute platform” of the Han poet Sima Xiangru. Then, in 1942, jade books carrying his imperial title were dug up, proving it was Wang Jian’s. Robbers had got in long before, through a hole dug down just above and to the left of the door.',
  a:'A mystery solved by a name tag: the jade book did what a label on a parcel does.',
@@ -244,7 +244,7 @@ let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
 function nw(){return{s:0,n:0,r:0,b:null}}
-const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=5':k==='md'?'md/'+id+'.webp?v=8':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+'.webp?v=8';
+const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=7':k==='md'?'md/'+id+'.webp?v=10':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+(net.ext||'.webp?v=10');
 const slotOf=(id,k)=>k==='lo'||k==='md'?st(id)[k]:st(id).t[k];
 function nextOf(id,d=dirR){const L=MAIN.includes(id)?MAIN:RING;return L[L.indexOf(id)+d]}
 /* direction you will face on arriving at `to` from `from` */
@@ -256,23 +256,23 @@ const has=(id,k)=>slotOf(id,k).s>=2;
 function good(id){const q=st(id);if(!q.pl)return false;if(q.md.s===4)return true;const[u,v]=gazeOf(id);const a=tilesBy(u,v,hfov(),fov).filter(x=>x.v).slice(0,6);return a.every(x=>q.t[x.k].s===4)}
 function sharpNow(){if(!cur)return false;const[u,v]=gazeOf(cur);return tilesBy(u,v,hfov(),fov).filter(x=>x.v&&x.d<Math.max(hfov(),fov)/2+8).every(x=>st(cur).t[x.k].on)}
 function want(){const f=tgt||cur||first,L=[],seen=new Set(),add=(id,k,t,foc)=>{if(!id||!S[id]||seen.has(id+k))return;seen.add(id+k);L.push({id,k,key:id+'/'+k,tex:!!t,f:!!foc})};
- const[u,v]=gazeOf(f),A=tilesBy(u,v,hfov(),fov),vis=A.filter(x=>x.v),nx=nextOf(f),ln=[...new Set([nx,...Object.keys(S[f].links)].filter(Boolean))],fast=kbps>1500;
- if(st(f).md.s!==4)add(f,'lo',1,1);add(f,'md',1,1);
+ const[u,v]=gazeOf(f),A=tilesBy(u,v,hfov(),fov),vis=A.filter(x=>x.v),nx=nextOf(f),ln=[...new Set([nx,...Object.keys(S[f].links)].filter(Boolean))],fast=kbps>8000;
+ if(st(f).md.s!==4)add(f,'lo',1,1);add(f,'md',1,1);if(nx)add(nx,'lo',1,1);
  vis.slice(0,6).forEach(x=>add(f,x.k,1,1));add(f,'md',1,1);ln.forEach(i=>add(i,'lo',1,1));if(picked)add(picked,'lo',0,1);vis.forEach(x=>add(f,x.k,1,1));
- if(nx){add(nx,'md',1);tilesBy(arriveU(nx,f),.52,hfov(),fov).slice(0,6).forEach(x=>add(nx,x.k,0))}
+ if(nx){add(nx,'md',1);tilesBy(arriveU(nx,f),.52,hfov(),fov).slice(0,6).forEach(x=>add(nx,x.k,isFull(nx)))}
  A.forEach(x=>add(f,x.k,1));
- if(!saving()){ln.forEach(i=>add(i,'md',1));if(nx)tilesBy(arriveU(nx,f),.52,hfov(),fov).filter(x=>x.v).forEach(x=>add(nx,x.k,0));ln.forEach(i=>tilesBy(arriveU(i,f),.52,hfov(),fov).slice(0,6).forEach(x=>add(i,x.k,0)));
+ if(!saving()){ln.forEach(i=>add(i,'md',1));if(nx)tilesBy(arriveU(nx,f),.52,hfov(),fov).filter(x=>x.v).forEach(x=>add(nx,x.k,isFull(nx)));ln.forEach(i=>tilesBy(arriveU(i,f),.52,hfov(),fov).slice(0,6).forEach(x=>add(i,x.k,0)));
   const m=MAIN.indexOf(f),R=m>=0?MAIN.slice(m).concat(MAIN.slice(0,m).reverse(),RING):RING.concat(MAIN);R.forEach(i=>add(i,'lo',0));if(fast||m>=0)R.slice(0,fast?99:6).forEach(i=>add(i,'md',0))}
  return L}
 let pumpT=0;const pumpSoon=ms=>{clearTimeout(pumpT);pumpT=setTimeout(pump,ms||0)};
-function pump(){if(ctxLost)return;const L=want(),now=performance.now(),ix=new Map(L.map((w,i)=>[w.key,i])),f=tgt||cur||first,fast=kbps>1500,max=fast?9:kbps&&kbps<500?4:6;
+function pump(){if(ctxLost)return;const L=want(),now=performance.now(),ix=new Map(L.map((w,i)=>[w.key,i])),f=tgt||cur||first,fast=kbps>8000,max=fast?12:kbps&&kbps<500?4:6;
  /* plates: full size where you are, half size next door, the rest given back */
  const near=new Set([f,cur,nextOf(f),...Object.keys(S[f].links)]);
  if(!moving)for(const id in T){const q=T[id];if(q.pl&&!near.has(id)&&q.pl!==pA&&q.pl!==pB)dropPlate(id)}
  if(!st(f).pl||st(f).pl.w<TW)growPlate(f);
  const urgent=L.some(w=>w.f&&slotOf(w.id,w.k).s<2&&slotOf(w.id,w.k).n<3);
- flying.forEach((a,key)=>{const i=ix.get(key);if(a.ac&&(i===undefined||(urgent&&!fast&&!L[i].f&&a.p<.5)))a.ac.abort()});
- for(const w of L){if(decoding>=4)break;if(!w.tex||(typeof w.k==='number'&&w.id!==f))continue;const s=slotOf(w.id,w.k);if(s.s===2){if(!st(w.id).pl)growPlate(w.id,true);decode(w,s)}}
+ flying.forEach((a,key)=>{const i=ix.get(key);if(a.ac&&(i===undefined||(urgent&&!fast&&!L[i].f&&L[i].id!==f&&L[i].id!==nextOf(f))))a.ac.abort()});
+ for(const w of L){if(decoding>=4)break;if(!w.tex||(typeof w.k==='number'&&w.id!==f&&!isFull(w.id)))continue;const s=slotOf(w.id,w.k);if(s.s===2){if(!st(w.id).pl)growPlate(w.id,true);decode(w,s)}}
  let wake=0;for(const w of L){const s=slotOf(w.id,w.k);if(s.s)continue;if(s.r>now){wake=Math.min(wake||1e9,s.r-now);continue}if(flying.size>=max||(urgent&&!w.f&&!fast))break;get(w,s)}
  if(wake)pumpSoon(wake+20);progress()}
 function get(w,s){s.s=1;const a={ac:window.AbortController?new AbortController():null,p:0,t:performance.now()};flying.set(w.key,a);
@@ -288,40 +288,45 @@ let ibo={premultiplyAlpha:'none',colorSpaceConversion:'none'};
 async function bitmap(b){if(b instanceof Image){if(b.decode)await b.decode().catch(()=>{});return b}
  if(window.createImageBitmap){try{return ibo?await createImageBitmap(b,ibo):await createImageBitmap(b)}catch(e){if(ibo){ibo=null;return bitmap(b)}}}
  const u=URL.createObjectURL(b),i=new Image();i.src=u;try{await(i.decode?i.decode():new Promise((y,n)=>{i.onload=y;i.onerror=n}))}finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}return i}
-function decode(w,s){s.s=3;decoding++;bitmap(s.b).then(b=>{ups.push({w,s,b})},()=>{s.b=null;s.s=0;s.n++;s.r=performance.now()+800*Math.pow(2,s.n)}).then(()=>{decoding--;if(!ups.length)pump();wakeUp()})}
+function decode(w,s){s.s=3;decoding++;bitmap(s.b).then(b=>{ups.push({w,s,b})},()=>{if(/avif/.test(net.ext||''))net.ext='.webp?v=10';s.b=null;s.s=0;s.n++;s.r=performance.now()+800*Math.pow(2,s.n)}).then(()=>{decoding--;if(!ups.length)pump();wakeUp()})}
 /* lay finished pieces on the plate: a couple per frame, each one fading in over what is already there */
 function layPieces(now){let n=0;while(ups.length&&n<(moving?1:3)){const{w,s,b}=ups.shift(),q=st(w.id);n++;const pl=q.pl;if(!pl||(typeof w.k==='number'&&pl.w<TW)){s.s=2;if(b.close)b.close();continue}
   const bw=b.width||b.naturalWidth,bh=b.height||b.naturalHeight,t=mkTex(bw,bh,1,typeof w.k!=="number");gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,b);if(b.close)b.close();
-  const shown=(pl===pA||pl===pB)&&pl.has;jobs.push({pl,q,t,k:w.k,t0:now,d:shown?(typeof w.k==='number'?620:520):0,kp:0,wait:shown&&typeof w.k==='number'});s.s=4;if(cur===w.id&&typeof w.k==='number'&&!loadLog.first)loadLog.first=now}
+  const shown=(pl===pA||pl===pB)&&pl.has;jobs.push({pl,q,t,id:w.id,k:w.k,t0:now,d:typeof w.k==='number'?620:shown?520:0,kp:0,wait:typeof w.k==='number'});s.s=4;if(cur===w.id&&typeof w.k==='number'&&!loadLog.first)loadLog.first=now}
  if(n&&!ups.length)pumpSoon();
  /* never a sharp square inside a soft view: tiles in sight wait for each other, then the whole view resolves at once */
- if(jobs.some(j=>j.wait)){for(const id of[cur,tgt]){if(!id)continue;const q=st(id),m=jobs.filter(j=>j.wait&&j.q===q);if(!m.length)continue;const[gu,gv]=gazeOf(id),V=new Set(tilesBy(gu,gv,hfov(),fov).filter(x=>x.v).map(x=>x.k)),all=[...V].every(k=>q.t[k].s===4||q.t[k].n>2);for(const j of m)if(all||!V.has(j.k)){j.wait=false;j.t0=now;if(!V.has(j.k))j.d=0}}}
- for(const j of jobs)if(typeof j.k==='number'&&!j.wait&&!j.rel){j.rel=1;j.q.t[j.k].on=1;j.fresh=1}
+ if(jobs.some(j=>j.wait)){for(const id of new Set(jobs.filter(j=>j.wait).map(j=>j.id))){const q=st(id),m=jobs.filter(j=>j.wait&&j.q===q),seenNow=q.pl===pA||q.pl===pB;const[gu,gv]=gazeOf(id),V=new Set(tilesBy(gu,gv,hfov(),fov).filter(x=>x.v).map(x=>x.k)),all=[...V].every(k=>q.t[k].s===4||q.t[k].n>2);for(const j of m)if(all||!V.has(j.k)){j.wait=false;j.t0=now;if(!V.has(j.k)||!seenNow)j.d=0}}}
+ /* a sharp tile never goes down before the soft picture under it: its feathered rim needs something to melt into */
+ for(const j of jobs)if(typeof j.k==='number'&&!j.wait&&!j.rel&&based(j.q)){j.rel=1;j.q.t[j.k].on=1;j.fresh=1}
  for(const j of jobs.slice())if(j.fresh){j.fresh=0;j.fe=rim(j.q,j.k);for(const n of around(j.k)){const e=j.q.ed&&j.q.ed.get(n);if(e){j.q.ed.delete(n);jobs.push({pl:j.pl,q:j.q,t:e,k:n,t0:now,d:480,kp:0,rel:1,fe:rim(j.q,n)})}}}
- if(jobs.some(j=>!j.wait)){const u=use(P.blit);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
-  for(let i=0;i<jobs.length;i++){const j=jobs[i];if(j.wait&&!j.pl.dead&&(j.pl===pA||j.pl===pB))continue;if(j.pl.dead){gl.deleteTexture(j.t);jobs.splice(i--,1);continue}
+ if(jobs.some(j=>!j.wait&&(j.rel||typeof j.k!=='number'))){const u=use(P.blit);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
+  for(let i=0;i<jobs.length;i++){const j=jobs[i];if(!j.pl.dead&&typeof j.k==='number'&&!j.rel)continue;if(j.pl.dead){gl.deleteTexture(j.t);jobs.splice(i--,1);continue}
    const e=j.d?smooth(clamp01((now-j.t0)/j.d)):1,a=e>=1?1:(e-j.kp)/(1-j.kp);j.kp=e;const pl=j.pl,sx=pl.w/TW;target(pl);tex(0,j.t,u.t);gl.uniform1f(u.al,a);gl.uniform4fv(u.fe,j.fe||[0,0,0,0]);
    if(typeof j.k==='number'){const x=(j.k%NC)*TL,y=((j.k/NC)|0)*TL;gl.uniform4f(u.src,0,0,1,1);gl.uniform4f(u.dst,x,y,TL,TL);gl.uniform1f(u.cub,0);gl.viewport(x,y,TL,TL);tri()}
-   else{gl.uniform4f(u.src,0,0,1,1);gl.uniform4f(u.dst,0,0,pl.w,pl.h);gl.uniform1f(u.cub,1);const full=pl.w===TW;gl.enable(gl.SCISSOR_TEST);for(let k=0;k<NC*NR;k++){if(full&&j.q.t[k].on)continue;if(j.k==='lo'&&j.q.md.s===4)continue;gl.scissor(Math.round((k%NC)*TL*sx),Math.round(((k/NC)|0)*TL*sx),Math.round(TL*sx),Math.round(TL*sx));tri()}gl.disable(gl.SCISSOR_TEST)}
+   else{gl.uniform4f(u.src,0,0,1,1);gl.uniform4f(u.dst,0,0,pl.w,pl.h);gl.uniform1f(u.cub,1);const full=pl.w===TW;gl.enable(gl.SCISSOR_TEST);for(let k=0;k<NC*NR;k++){if(full&&j.q.t[k].on)continue;if(j.k==='lo'&&j.q.md.s===4)continue;gl.scissor(Math.round((k%NC)*TL*sx),Math.round(((k/NC)|0)*TL*sx),Math.round(TL*sx),Math.round(TL*sx));tri()}gl.disable(gl.SCISSOR_TEST);j.q.base=1}
    pl.has=true;pl.mip=0;pl.at=now;if(pl===pA||pl===pB)dirty=true;if(e>=1){let keep=false;if(j.fe&&j.fe.some(x=>x)&&!j.pl.dead){const r=rim(j.q,j.k);if(r.some((x,n)=>x<j.fe[n])){j.fe=r;j.t0=now;j.d=420;j.kp=0;keep=true}else(j.q.ed||(j.q.ed=new Map())).set(j.k,j.t)}else gl.deleteTexture(j.t);if(!keep)jobs.splice(i--,1)}}
   gl.disable(gl.BLEND);onPiece();if(!ups.length)pumpSoon()}}
+const based=q=>q.base||(q.lo.n>1&&q.md.n>1);
 /* a tile next to one that has not arrived fades out towards it, and is finished off when it does */
 function around(k){const c=k%NC,r=(k/NC)|0,a=[r*NC+(c+NC-1)%NC,r*NC+(c+1)%NC];if(r>0)a.push(k-NC);if(r<NR-1)a.push(k+NC);return a}
-function rim(q,k){const c=k%NC,r=(k/NC)|0,o=n=>q.t[n].on?0:1;return[o(r*NC+(c+NC-1)%NC),o(r*NC+(c+1)%NC),r>0?o(k-NC):0,r<NR-1?o(k+NC):0]}
+function rim(q,k){const c=k%NC,r=(k/NC)|0,o=n=>q.t[n].on?0:1;if(!q.base)return[0,0,0,0];return[o(r*NC+(c+NC-1)%NC),o(r*NC+(c+1)%NC),r>0?o(k-NC):0,r<NR-1?o(k+NC):0]}
 function mkPlate(w,h){const lv=Math.floor(Math.log2(w))+1,p=mkRT(w,h,lv,true);gl.bindTexture(gl.TEXTURE_2D,p.t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,0);if(ANI)gl.texParameterf(gl.TEXTURE_2D,ANI.TEXTURE_MAX_ANISOTROPY_EXT,anisoMax);p.mip=0;p.has=false;p.lv=lv;return p}
 function growPlate(id,half){const q=st(id),o=q.pl;if(o&&(half||o.w===TW))return;const p=mkPlate(half?HW:TW,half?HW/2:TH);
  if(o){if(o.has){const u=use(P.blit);target(p);tex(0,o.t,u.t);gl.uniform4f(u.src,0,0,1,1);gl.uniform4f(u.dst,0,0,p.w,p.h);gl.uniform1f(u.cub,1);gl.uniform1f(u.al,1);tri();p.has=true}
   for(const j of jobs)if(j.pl===o){j.pl=p;if(!j.wait)j.d=0}if(pA===o)pA=p;if(pB===o)pB=p;o.dead=1;rmRT(o)}
  q.pl=p;dirty=true;
  /* phones keep fewer full-size plates */
- const full=Object.keys(T).filter(i=>T[i].pl&&T[i].pl.w===TW&&T[i].pl!==pA&&T[i].pl!==pB&&i!==id);while(full.length>(small||HD?0:2))dropPlate(full.shift())}
-function dropPlate(id){const q=T[id];if(q.ed){q.ed.forEach(t=>gl.deleteTexture(t));q.ed=null}q.pl.dead=1;rmRT(q.pl);q.pl=null;for(const s of[q.lo,q.md,...q.t]){s.on=0;if(s.s===4)s.s=s.b?2:0}}
+ const full=Object.keys(T).filter(i=>T[i].pl&&T[i].pl.w===TW&&T[i].pl!==pA&&T[i].pl!==pB&&i!==id&&i!==tgt&&i!==cur&&i!==nextOf(tgt||cur));while(full.length>(small||HD?0:2))dropPlate(full.shift())}
+function dropPlate(id){const q=T[id];if(q.ed){q.ed.forEach(t=>gl.deleteTexture(t));q.ed=null}q.pl.dead=1;rmRT(q.pl);q.pl=null;q.base=0;for(const s of[q.lo,q.md,...q.t]){s.on=0;if(s.s===4)s.s=s.b?2:0}}
+const isFull=id=>!!(T[id]&&T[id].pl&&T[id].pl.w===TW);
+/* while you stand still: lay out the next stop at full size, sharp tiles and all, so stepping into it costs nothing */
+let aheadAt=0;function ahead(now){if(small||!HD||busy||moving||introOn||tgt||now-aheadAt<400)return;aheadAt=now;const n=nextOf(cur);if(!n||isFull(n)||!T[n]||!T[n].pl||!T[n].pl.has||jobs.some(j=>!j.wait)||!sharpNow())return;growPlate(n);pump()}
 function mips(now){for(const p of[pA,pB])if(p&&!p.mip&&p.has&&now-(p.at||0)>220){gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,p.t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,p.lv-1);gl.generateMipmap(gl.TEXTURE_2D);p.mip=1;dirty=true}}
 const gpuMB=()=>Object.values(T).reduce((a,q)=>a+(q.pl?q.pl.w*q.pl.h*4*1.333:0),0)/1e6+(rt?rt.w*rt.h*4/1e6:0);
 const bar=$('bar');function progress(){if(!cur||introOn){bar.classList.remove('on');return}const[u,v]=gazeOf(tgt||cur),a=tilesBy(u,v,hfov(),fov).filter(x=>x.v),q=st(tgt||cur),k=a.filter(x=>q.t[x.k].s>=2).length/a.length,on=k<1&&performance.now()-focusAt>500;bar.classList.toggle('on',on);bar.style.transform='scaleX('+(.05+.95*k).toFixed(3)+')'}
 addEventListener('online',()=>{for(const i in T)for(const s of[T[i].lo,T[i].md,...T[i].t]){s.n=0;s.r=0}pump()});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();ctxLost=true});
-canvas.addEventListener('webglcontextrestored',()=>{ctxLost=false;jobs.length=0;ups.length=0;for(const i in T){const q=T[i];q.pl=null;q.ed=null;for(const s of[q.lo,q.md,...q.t]){s.on=0;if(s.s>=3)s.s=s.b?2:0}}pA=pB=null;rt=g1=g2=null;initGL();needSize=true;if(cur){growPlate(cur);pA=st(cur).pl}dirty=true;pump()});
+canvas.addEventListener('webglcontextrestored',()=>{ctxLost=false;jobs.length=0;ups.length=0;for(const i in T){const q=T[i];q.pl=null;q.ed=null;q.base=0;for(const s of[q.lo,q.md,...q.t]){s.on=0;if(s.s>=3)s.s=s.b?2:0}}pA=pB=null;rt=g1=g2=null;initGL();needSize=true;if(cur){growPlate(cur);pA=st(cur).pl}dirty=true;pump()});
 /* ---------- where you are, and walking ---------- */
 let cur=null,aCur=0,busy=false,moving=false,queued=null,introOn=false,yaw=0,pitch=-3,fov=80,jz=1,vy=0,vp=0,rx=0,ry=0,W=innerWidth,H=innerHeight;const look=[0,0];
 let pA=null,pB=null,rA=0,rB=0,mixv=0,camP=[0,0,0],cBp=[0,0,0],EA=[15,0,EYE,0],EB=[15,0,EYE,0],mb=0,dim=0,night=0,ind=0,arrowsOn=0,arrowGoal=0;
@@ -347,7 +352,7 @@ function go(id,how2){if(!cur||!S[id]||introOn)return;if(busy){if(id!==tgt)queued
  let ps,aB;if(walk){ps=yawOf(from.links[id],aCur);aB=(au-.75)*360-ps}else{ps=yaw;aB=(au-.75)*360-yaw}
  const y0=yaw,p0=pitch,dy=walk?adiff(yaw,ps):0,t0=performance.now();look[0]=look[1]=0;vy=vp=0;growPlate(id);pump();
  animate(now=>{const ms=now-t0,k=walk?ease(clamp01(ms/600))*.5:0;yaw=y0+dy*k+look[0];pitch=p0+look[1];clampP();const pl=st(id).pl;
-  if((good(id)&&!jobs.some(j=>j.pl===pl&&!j.d))||(pl&&pl.has&&ms>420)){document.body.classList.remove('waiting');start(y0+dy*k,now);return false}
+  if((good(id)&&!jobs.some(j=>j.pl===pl&&!j.d))||(pl&&pl.has&&ms>240)){document.body.classList.remove('waiting');start(y0+dy*k,now);return false}
   if(ms>500)document.body.classList.add('waiting');progress();
   if(ms>20000||(ms>3000&&st(id).lo.n>1&&st(id).md.n>1)){busy=false;tgt=null;gaze=null;queued=null;document.body.classList.remove('waiting','leaving');hotsEl.style.pointerEvents='';arrowGoal=1;hotEls.forEach(o=>o.el.classList.add('in'));markNext(null);dirty=true;if(auto)setAuto(false);
    note('That view did not load. Check your connection, then try again.');const q=st(id);for(const s of[q.lo,q.md,...q.t]){s.n=0;s.r=0}pump();return false}});
@@ -564,7 +569,7 @@ function step(now,ms){const dt=Math.min(4,ms/16.667);if(needSize)resize();
  if(arrowsOn!==arrowGoal){arrowsOn+=(arrowGoal-arrowsOn)*Math.min(1,.14*dt);if(Math.abs(arrowsOn-arrowGoal)<.01)arrowsOn=arrowGoal;dirty=true}
  for(const a of arrows){const g=a===lit?1.14:1;if(a.z!==g){a.z+=(g-a.z)*Math.min(1,.22*dt);if(Math.abs(a.z-g)<.004)a.z=g;dirty=true}}
  const act=(pts.size>0&&drag>0)||gl2||moving||rx||ry||anims.size>0;if(act){if(!rested)govern(ms);lastAct=now;rested=false}else{rested=true;if(ms>4&&ms<60&&!jobs.length){idleN.push(ms);if(idleN.length>24){idleN.sort((a,b)=>a-b);base=idleN[12];idleN=[]}}}
- layPieces(now);const still=now-lastAct>140;if(still)mips(now);
+ layPieces(now);const still=now-lastAct>140;if(still)mips(now);if(now-lastAct>700&&now-focusAt>1500)ahead(now);
  const gm=glassStep(dt);if(gm)over=true;
  if(cuEl.classList.contains('on')||(how.classList.contains('on')&&howFull))return;
  draw(now,still)}
@@ -588,7 +593,7 @@ function draw(now,still,force){if(!pA)return;setCam();const sc=still||force?1:SC
 introOn=!S[startId];lastBase=baseFov();fov=lastBase;const body=document.body;let asked=!!window.__go,opened=false;const bootAt=performance.now();
 if(introOn){night=1;dim=1;cardS=wide()?-.4:0;cardV=wide()?0:.46;modal($('intro'),true)}else{$('intro').remove();body.classList.remove('intro')}
 buildCap();drawer.inert=mapP.inert=true;
-function onPiece(){if(cur===null){const q=st(first);if(!q.pl||!q.pl.has)return;const u=first==='p01'?.12:arriveU(first,'');arrive(first,(u-.75)*360);yaw=0;pitch=-3;ind=inside(first)?1:0;if(introOn){pitch=-1;opening()}else{body.classList.add('ready');opened=true;faces()}}
+function onPiece(){if(cur===null){const q=st(first);if(!q.pl||!q.pl.has)return;const u=first==='p01'?.12:arriveU(first,'');arrive(first,(u-.75)*360);yaw=0;pitch=-3;ind=inside(first)?1:0;if(introOn){pitch=-1;opening()}else{body.classList.add('ready');opened=true;setTimeout(faces,4000)}}
  if(introOn&&!opened&&(sharpNow()||good(first)||performance.now()-bootAt>9000)){opened=true;body.classList.add('ready');lightUp();if(asked)setTimeout(enter,500)}
  if(sharpNow()&&!loadLog.sharp){loadLog.sharp=performance.now();faces()}}
 /* brush lettering is only needed inside the tour, so it waits until the first view is sharp */
