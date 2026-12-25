@@ -176,12 +176,12 @@ void main(){vec2 n=gl_FragCoord.xy/res*2.-1.;vec3 d=normalize(M*vec3((n.x+pj.y)*
  vec3 a=look(tA,proxy(cam,d,eA),rA);if(mixv>.001)a=mix(a,look(tB,proxy(cam-cB,d,eB),rB),mixv);O=vec4(a,1.);}`;
 /* while walking, each photo is laid over the real shape of its place, so near things pass quicker than far ones */
 const WVS=`#version 300 es
-precision highp float;precision highp int;uniform highp sampler2D dep;uniform ivec2 at;uniform vec4 pj,rot;uniform vec3 cam;uniform float r,eye;out vec3 vp;
+precision highp float;precision highp int;uniform highp sampler2D dep;uniform ivec2 at;uniform vec4 pj,rot;uniform vec3 cam;uniform float r,eye;out vec3 vp,vw;
 float inv(int i,int j){ivec2 q=ivec2(texelFetch(dep,at+ivec2(i%192,clamp(j,0,95)),0).rg*255.+.5);float s=float(q.x*8+q.y/32)/2047.;return max(s*s*1.43,1./70.);}
 void main(){int i=gl_VertexID%193,j=gl_VertexID/193-1;float u=(float(i)+.5)/192.,la=(.5-clamp((float(j)+.5)/96.,0.,1.))*3.14159265,th=(u-.75)*6.2831853-r,c=cos(la);
- vec3 d=vec3(c*sin(th),sin(la),-c*cos(th));float n=inv(i,j);if(d.y<0.)n=max(n,-d.y/eye);vp=d/n;vec3 w=vp-cam;
+ vec3 d=vec3(c*sin(th),sin(la),-c*cos(th));float n=inv(i,j);if(d.y<0.)n=max(n,-d.y/eye);vp=d/n;vec3 w=vp-cam;vw=w;
  float x=w.x*rot.x+w.z*rot.y,z=-w.x*rot.y+w.z*rot.x,y=w.y*rot.z+z*rot.w,zz=-w.y*rot.w+z*rot.z;gl_Position=vec4(x/pj.x+pj.y*zz,y/pj.z+pj.w*zz,-zz-.06,-zz);}`;
-const WFS=PANO.slice(0,PANO.indexOf('void main'))+'in vec3 vp;uniform float al;void main(){O=vec4(look(tA,normalize(vp),rA),al);}';
+const WFS=PANO.slice(0,PANO.indexOf('void main'))+'in vec3 vp,vw;uniform float al;uniform vec4 go;void main(){float a=al;if(al<1.){float g=acos(clamp(dot(normalize(vw),go.xyz),-1.,1.));a=smoothstep(0.,1.,clamp((al*(go.w+.34)-g)/.34,0.,1.));if(a<.004)discard;}O=vec4(look(tA,normalize(vp),rA),a);}';
 const BLIT=`#version 300 es
 precision highp float;uniform sampler2D t;uniform vec4 dst,src,fe;uniform float cub,al;out vec4 O;
 void main(){vec2 u=src.xy+(gl_FragCoord.xy-dst.xy)/dst.zw*src.zw;if(cub<.5){vec4 e=mix(vec4(1.),smoothstep(vec4(0.),vec4(.42),vec4(u.x,1.-u.x,u.y,1.-u.y)),fe);O=vec4(texture(t,u).rgb,al*e.x*e.y*e.z*e.w);return;}
@@ -253,7 +253,7 @@ const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 /* full size is 5152 x 2576; the few devices that cannot hold that get half */
 const HD=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=6000&&(navigator.deviceMemory||8)>2,TW=HD?5152:2576,TH=TW/2,NC=8,NR=4,TL=TW/NC,HW=1288,PRE=window.__pre||{},net=window.__net,T={},jobs=[],ups=[],flying=new Map();
 /* the shape of every place, one small file */
-let depAsk=false;function getDepth(){if(depAsk)return;depAsk=true;net('md/depth.webp?v=13').then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(depthIn).catch(()=>{})}
+let depAsk=false;function getDepth(){if(depAsk)return;depAsk=true;net('md/depth.webp?v=14').then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(depthIn).catch(()=>{})}
 let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=true,ctxLost=false,focusAt=performance.now(),loadLog={};
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
@@ -352,11 +352,12 @@ let cur=null,aCur=0,busy=false,moving=false,queued=null,introOn=false,yaw=0,pitc
 let pA=null,pB=null,rA=0,rB=0,mixv=0,camP=[0,0,0],cBp=[0,0,0],EA=[15,0,EYE,0],EB=[15,0,EYE,0],mb=0,dim=0,night=0,ind=0,arrowsOn=0,arrowGoal=0;
 let arrows=[],lit=null,puck=null;
 /* how each step goes: [the two photos line up exactly, metres walked in the first, metres in the second, small corrections in degrees] */
-const WK={"p01>p02":[0,2.6,2.6,0,0],"p02>p01":[0,2.6,2.6,0,0],"p02>p03":[1,4.31,4.31,-2.2,-1.0],"p03>p02":[1,4.31,4.31,-1.2,1.0],"p03>p04":[1,7.85,7.85,-0.3,1.1],"p04>p03":[1,7.85,7.85,-1.4,-1.1],"p04>p05":[1,4.25,4.25,2.0,2.7],"p05>p04":[1,4.25,4.25,-0.7,-2.7],"p05>p06":[1,6.83,6.83,-1.5,-2.9],"p06>p05":[1,6.83,6.83,1.4,2.9],"p06>p07":[0,2.6,1.84,0,0],"p07>p06":[0,1.84,2.6,0,0],"p07>p08":[0,1.23,1.75,0,0],"p08>p07":[0,1.75,1.23,0,0],"p08>p09":[0,2.6,2.03,0,0],"p09>p08":[0,2.03,2.6,0,0],"p09>p10":[0,1.98,2.6,0,0],"p10>p09":[0,2.6,1.98,0,0],"p10>p11":[0,2.6,2.6,0,0],"p11>p10":[0,2.6,2.6,0,0],"p11>p12":[0,2.6,2.6,0,0],"p12>p11":[0,2.6,2.6,0,0],"p12>p13":[0,2.6,2.02,0,0],"p13>p12":[0,2.02,2.6,0,0],"p13>p14":[0,1.54,2.03,0,0],"p13>p18":[0,1.46,2.08,0,0],"p14>p13":[0,2.03,1.54,0,0],"p14>p15":[1,3.56,3.56,1.6,1.5],"p18>p13":[0,2.08,1.46,0,0],"p18>p153":[0,1.46,1.47,0,0],"p15>p14":[1,3.56,3.56,0.1,-1.5],"p15>p153":[0,2.09,1.58,0,0],"p153>p15":[0,1.58,2.09,0,0],"p153>p18":[0,1.47,1.46,0,0],"p192>p20":[0,2.6,2.27,0,0],"p20>p192":[0,2.27,2.6,0,0],"p20>p21":[0,2.6,2.6,0,0],"p21>p20":[0,2.6,2.6,0,0],"p21>p22":[0,2.6,2.6,0,0],"p22>p21":[0,2.6,2.6,0,0],"p22>p24":[0,2.6,2.6,0,0],"p24>p22":[0,2.6,2.6,0,0],"p24>p26":[1,6.22,6.22,0.4,-4.5],"p26>p24":[1,6.22,6.22,4.9,4.5],"p26>p27":[0,2.6,2.6,0,0],"p27>p26":[0,2.6,2.6,0,0],"p27>p28":[0,2.6,2.6,0,0],"p28>p27":[0,2.6,2.6,0,0],"p28>p29":[0,2.6,2.6,0,0],"p29>p28":[0,2.6,2.6,0,0]},DI='p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12 p13 p14 p18 p15 p153 p192 p20 p21 p22 p24 p26 p27 p28 p29'.split(' ');
-let idA=null,idB=null,walkOn=false,camQ=[0,0,0],soft=0,carry=0;
+const WK={"p01>p02":[0,1.9,2.6,0,0],"p02>p01":[0,2.6,1.3,0,0],"p02>p03":[1,4.31,4.31,-2.2,-1.0],"p03>p02":[1,4.31,4.31,-1.2,1.0],"p03>p04":[1,7.85,7.85,-0.3,1.1],"p04>p03":[1,7.85,7.85,-1.4,-1.1],"p04>p05":[1,4.25,4.25,2.0,2.7],"p05>p04":[1,4.25,4.25,-0.7,-2.7],"p05>p06":[1,6.83,6.83,-1.5,-2.9],"p06>p05":[1,6.83,6.83,1.4,2.9],"p06>p07":[0,2.6,1.84,0,0],"p07>p06":[0,1.84,2.6,0,0],"p07>p08":[0,1.23,1.75,0,0],"p08>p07":[0,1.75,1.23,0,0],"p08>p09":[0,2.6,2.03,0,0],"p09>p08":[0,2.03,2.6,0,0],"p09>p10":[0,1.98,2.6,0,0],"p10>p09":[0,2.6,1.98,0,0],"p10>p11":[0,2.6,2.6,0,0],"p11>p10":[0,2.6,2.6,0,0],"p11>p12":[0,2.6,2.6,0,0],"p12>p11":[0,2.6,2.6,0,0],"p12>p13":[0,2.6,2.02,0,0],"p13>p12":[0,2.02,2.6,0,0],"p13>p14":[0,1.54,2.03,0,0],"p13>p18":[0,1.46,2.08,0,0],"p14>p13":[0,2.03,1.54,0,0],"p14>p15":[1,3.56,3.56,1.6,1.5],"p18>p13":[0,2.08,1.46,0,0],"p18>p153":[0,1.46,1.47,0,0],"p15>p14":[1,3.56,3.56,0.1,-1.5],"p15>p153":[0,2.09,1.58,0,0],"p153>p15":[0,1.58,2.09,0,0],"p153>p18":[0,1.47,1.46,0,0],"p192>p20":[0,2.6,2.27,0,0],"p20>p192":[0,2.27,2.6,0,0],"p20>p21":[0,2.6,2.6,0,0],"p21>p20":[0,2.6,1.2,0,0],"p21>p22":[0,2.6,2.6,0,0],"p22>p21":[0,2.6,2.6,0,0],"p22>p24":[0,2.6,2.6,0,0],"p24>p22":[0,2.6,2.6,0,0],"p24>p26":[1,6.22,6.22,0.4,-4.5],"p26>p24":[1,6.22,6.22,4.9,4.5],"p26>p27":[0,2.6,2.6,0,0],"p27>p26":[0,2.6,2.6,0,0],"p27>p28":[0,2.6,2.6,0,0],"p28>p27":[0,2.6,2.6,0,0],"p28>p29":[0,2.6,2.6,0,0],"p29>p28":[0,2.6,2.6,0,0]},DI='p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12 p13 p14 p18 p15 p153 p192 p20 p21 p22 p24 p26 p27 p28 p29'.split(' ');
+let idA=null,idB=null,walkOn=false,camQ=[0,0,0],goD=[0,-1,1.2],soft=0,carry=0;
 /* a path through time with a set speed at both ends, so one step can flow into the next */
 function plan(s0,v0,v1,T,t0){return{s0,v0,v1,T,t0}}
 function along(p,now){const x=clamp01((now-p.t0)/p.T),D=1-p.s0,a=p.v0*p.T,b=p.v1*p.T,x2=x*x,x3=x2*x;return{s:p.s0+a*x+x3*((10*D-6*a-4*b)+x*((-15*D+8*a+7*b)+x*(6*D-3*a-3*b))),v:(a+x2*(3*(10*D-6*a-4*b)+x*(4*(-15*D+8*a+7*b)+x*5*(6*D-3*a-3*b))))/p.T,x}}
+const smoothW=x=>x*.55+smooth(x)*.45;
 /* a damped turn: always continuous, whatever happens to its goal */
 function spring(q,to,w,dt){const x=q.p-to,e=Math.exp(-w*dt),t=(q.v+w*x)*dt;q.p=to+(x+t)*e;q.v=(q.v-w*t)*e;return q.p}
 const ev4=id=>{const e=env(id);return[e.R,e.H,EYE,0]};
@@ -385,7 +386,7 @@ function go(id,how2){if(!cur||!S[id]||introOn)return;if(busy){if(id!==tgt)queued
   if(ms>20000||(ms>3000&&st(id).lo.n>1&&st(id).md.n>1)){busy=false;tgt=null;gaze=null;queued=null;document.body.classList.remove('waiting','leaving');hotsEl.style.pointerEvents='';arrowGoal=1;hotEls.forEach(o=>o.el.classList.add('in'));markNext(null);dirty=true;if(auto)setAuto(false);
    note('That view did not load. Check your connection, then try again.');const q=st(id);for(const s of[q.lo,q.md,...q.t]){s.n=0;s.r=0}pump();return false}});
  function start(t1){const ea=env(cur),eb=env(id),real=walk&&!RM,WA=real?(wk?wk[1]:Math.min(ea.D,eb.D+1)):0,WB=real?(wk?wk[2]:WA):0,pr=(ps+(wk?wk[3]:0))*D2R,ux=Math.sin(pr),uz=-Math.cos(pr),exact=!!(wk&&wk[0]);
-  pB=st(id).pl;rB=aB*D2R;EB=ev4(id);idA=cur;idB=id;walkOn=real&&!!depT;moving=true;mip(pB);mip(pA);let df=0;
+  pB=st(id).pl;rB=aB*D2R;EB=ev4(id);idA=cur;idB=id;walkOn=real&&!!depT;goD=[ux,uz,Math.min(1.75,Math.atan(Math.hypot(Math.tan(fov*D2R/2),Math.tan(fov*D2R/2)*W/H))+.3)];moving=true;mip(pB);mip(pA);let df=0;
   if(walk){const L=MAIN.includes(id)?MAIN:RING,ii=L.indexOf(id),pi=L.indexOf(prev),nx=pi>=0?L[ii+(ii>pi?1:-1)]:null;if(nx&&to.links[nx]!==undefined){const d=adiff(ps,yawOf(to.links[nx],aB));if(Math.abs(d)>12&&Math.abs(d)<150)df=d}}
   if(walk&&!df&&to.face!==undefined){const d=adiff(ps,yawOf(to.face,aB));if(Math.abs(d)>12&&Math.abs(d)<150)df=d}
   const T1=RM?450:walk?(exact?Math.min(2400,1250+WA*150):1650)+Math.min(420,Math.max(0,Math.abs(dy)-25)*4)+Math.min(450,Math.abs(df)*3):1250,i0=ind,i1=inside(id)?1:0,cross=i0!==i1?(i1?.3:-.12):0;
@@ -397,7 +398,7 @@ function go(id,how2){if(!cur||!S[id]||introOn)return;if(busy){if(id!==tgt)queued
    const t=q.x,s=clamp01(walk?q.s:ease(t));
    if(walk)spring(sy,dy+df*smooth(clamp01((s-.45)/.45)),om,dt);spring(sp,-3,.0042,dt);yaw=y0+sy.p+look[0];pitch=sp.p+look[1];clampP();
    const sa=s,sb=s-1;camP=[ux*WA*sa,0,uz*WA*sa];camQ=[ux*WB*sb,0,uz*WB*sb];cBp=[camP[0]-camQ[0],0,camP[2]-camQ[2]];
-   const m=walk?(exact?smooth(clamp01((s-.24)/.52)):smooth(clamp01((s-.33)/.34))):smooth(clamp01((t-.2)/.6));mixv=m;ind=i0+(i1-i0)*m;dim=(walk?0:.42*Math.pow(Math.sin(Math.PI*t),2))+cross*smooth(clamp01(s*1.6));soft=real?Math.min(1,Math.min(now-t1,Math.max(0,P.t0+P.T-now))/260):0;if(chain||v0)soft=chain&&t>.5?1:v0&&now-t1<260?1:soft;
+   const m=walk?(depT?smoothW(clamp01((s-.16)/.68)):exact?smooth(clamp01((s-.24)/.52)):smooth(clamp01((s-.33)/.34))):smooth(clamp01((t-.2)/.6));mixv=m;ind=i0+(i1-i0)*m;dim=(walk?0:.42*Math.pow(Math.sin(Math.PI*t),2))+cross*smooth(clamp01(s*1.6));soft=real?Math.min(1,Math.min(now-t1,Math.max(0,P.t0+P.T-now))/260):0;if(chain||v0)soft=chain&&t>.5?1:v0&&now-t1<260?1:soft;
    if(!walk&&!RM)jz=1-.05*Math.sin(Math.PI*t);
    if(t<1)return;jz=1;mb=0;moving=false;walkOn=false;busy=false;const go2=queued;queued=null;if(go2&&go2===chain){carry=P.v1*WB;turnV=sy.v}else{soft=0;vy=sy.v*16.667;if(Math.abs(vy)<.004)vy=0}arrive(id,aB);ind=i1;document.body.classList.remove('leaving');hotsEl.style.pointerEvents='';
    if(cross){const s=performance.now();animate(n=>{const k=clamp01((n-s)/1900);dim=cross*(1-smooth(k));if(k>=1){dim=0;return false}})}else dim=0;
@@ -610,7 +611,7 @@ function step(now,ms){const dt=Math.min(4,ms/16.667);if(needSize)resize();
  draw(now,still)}
 /* both photos as solid places, seen from the same moving spot */
 function walkDraw(vw,vh,hq){const u=use(P.walk);target(rt,vw,vh);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,walkIx);tex(1,depT,u.dep);gl.uniform4f(u.pj,1/pmx,p8,1/pmy,p9);gl.uniform4f(u.rot,cyw,syw,crp,srp);gl.uniform1f(u.eye,EYE);gl.uniform1f(u.hq,hq*(1-soft));
- const one=(id,p,r,c,a)=>{const n=DI.indexOf(id);tex(0,p.t,u.tA);gl.uniform2i(u.at,(n%4)*192,((n/4)|0)*96);gl.uniform3fv(u.cam,c);gl.uniform1f(u.r,r);gl.uniform1f(u.rA,r);gl.uniform1f(u.al,a);gl.clear(gl.DEPTH_BUFFER_BIT);
+ const one=(id,p,r,c,a)=>{const n=DI.indexOf(id);tex(0,p.t,u.tA);gl.uniform2i(u.at,(n%4)*192,((n/4)|0)*96);gl.uniform3fv(u.cam,c);gl.uniform1f(u.r,r);gl.uniform1f(u.rA,r);gl.uniform1f(u.al,a);gl.uniform4f(u.go,goD[0],-.03,goD[1],goD[2]);gl.clear(gl.DEPTH_BUFFER_BIT);
   gl.colorMask(false,false,false,false);gl.drawElements(gl.TRIANGLES,walkN,gl.UNSIGNED_INT,0);gl.colorMask(true,true,true,true);if(a<1){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE)}gl.drawElements(gl.TRIANGLES,walkN,gl.UNSIGNED_INT,0);gl.disable(gl.BLEND)};
  if(mixv<.999)one(idA,pA,rA,camP,1);if(mixv>.001)one(idB,pB,rB,camQ,mixv<.999?mixv:1);gl.disable(gl.DEPTH_TEST)}
 const howFull=true;function wide(){return W>700&&W>H}
