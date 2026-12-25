@@ -253,7 +253,7 @@ const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 /* full size is 5152 x 2576; the few devices that cannot hold that get half */
 const HD=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=6000&&(navigator.deviceMemory||8)>2,TW=HD?5152:2576,TH=TW/2,NC=8,NR=4,TL=TW/NC,HW=1288,PRE=window.__pre||{},net=window.__net,T={},jobs=[],ups=[],flying=new Map();
 /* the shape of every place, one small file */
-let depAsk=false;function getDepth(){if(depAsk)return;depAsk=true;net('md/depth.webp?v=14').then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(depthIn).catch(()=>{})}
+let depAsk=false,warm=0;function getDepth(){if(depAsk)return;depAsk=true;net('md/depth.webp?v=14').then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(b=>{depthIn(b);warm=1}).catch(()=>{})}
 let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=true,ctxLost=false,focusAt=performance.now(),loadLog={};
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
@@ -290,10 +290,10 @@ function pump(){if(ctxLost)return;const L=want(),now=performance.now(),ix=new Ma
  const urgent=L.some(w=>w.f&&slotOf(w.id,w.k).s<2&&slotOf(w.id,w.k).n<3);
  flying.forEach((a,key)=>{const i=ix.get(key);if(a.ac&&(i===undefined||(urgent&&!fast&&!L[i].f&&L[i].id!==f&&L[i].id!==nextOf(f))))a.ac.abort()});
  for(const w of L){if(decoding>=4)break;if(!w.tex||(typeof w.k==='number'&&w.id!==f&&!isFull(w.id)))continue;const s=slotOf(w.id,w.k);if(s.s===2){if(!st(w.id).pl)growPlate(w.id,true);decode(w,s)}}
- let wake=0;for(const w of L){const s=slotOf(w.id,w.k);if(s.s)continue;if(s.r>now){wake=Math.min(wake||1e9,s.r-now);continue}if(flying.size>=max||(urgent&&!w.f&&!fast))break;get(w,s)}
+ let wake=0,skipped=0,local=0;flying.forEach(a=>{if(a.c)local++});for(const w of L){const s=slotOf(w.id,w.k);if(s.s)continue;if(s.r>now){wake=Math.min(wake||1e9,s.r-now);continue}const mine=!!(net.has&&net.has(url(w.id,w.k)));if(mine?local>=14||(urgent&&!w.f):flying.size-local>=max||(urgent&&!w.f&&!fast)){if(++skipped>60)break;continue}if(mine)local++;get(w,s,mine)}
  if(wake)pumpSoon(wake+20);progress()}
-function get(w,s){s.s=1;const a={ac:window.AbortController?new AbortController():null,p:0,t:performance.now()};flying.set(w.key,a);
- blobOf(w,a).then(b=>{s.b=b;s.s=2;s.n=0;rate(b.size||0);if(w.k==='lo')thumbsIn(w.id)}).catch(e=>{s.s=0;if(e&&e.name==='AbortError'){s.r=performance.now()+350;return}s.n++;s.r=performance.now()+Math.min(20000,600*Math.pow(2,s.n))}).then(()=>{flying.delete(w.key);pump()})}
+function get(w,s,c){s.s=1;const a={c:c?1:0,ac:window.AbortController?new AbortController():null,p:0,t:performance.now()};flying.set(w.key,a);
+ blobOf(w,a).then(b=>{s.b=b;s.s=2;s.n=0;if(!a.c)rate(b.size||0);if(w.k==='lo')thumbsIn(w.id)}).catch(e=>{s.s=0;if(e&&e.name==='AbortError'){s.r=performance.now()+350;return}s.n++;s.r=performance.now()+Math.min(20000,600*Math.pow(2,s.n))}).then(()=>{flying.delete(w.key);pump()})}
 /* real speed: bytes finished over the last few seconds of busy time */
 let bN=0,bT=performance.now();function rate(n){const t=performance.now();bN+=n;const d=t-bT;if(d>250&&bN>4e4){const r=bN*8/d;kbps=kbps?kbps*.5+r*.5:r;bN=0;bT=t}}
 function b64(b){const x=atob(b),a=new Uint8Array(x.length);for(let i=0;i<a.length;i++)a[i]=x.charCodeAt(i);return new Blob([a],{type:'image/jpeg'})}
@@ -606,6 +606,8 @@ function step(now,ms){const dt=Math.min(4,ms/16.667);if(needSize)resize();
  for(const a of arrows){const g=a===lit?1.14:1;if(a.z!==g){a.z+=(g-a.z)*Math.min(1,.22*dt);if(Math.abs(a.z-g)<.004)a.z=g;dirty=true}}
  const act=(pts.size>0&&drag>0)||gl2||moving||rx||ry||anims.size>0;if(act){if(!rested)govern(ms);lastAct=now;rested=false}else{rested=true;if(ms>4&&ms<60&&!jobs.length){idleN.push(ms);if(idleN.length>24){idleN.sort((a,b)=>a-b);base=idleN[12];idleN=[]}}}
  layPieces(now);const still=now-lastAct>140;if(still)mips(now);else if(moving)mipsMoving(now);if(now-lastAct>700&&now-focusAt>1500)ahead(now);
+ /* one hidden frame of walking while nobody is looking, so the first real step does not have to stop and prepare */
+ if(warm&&still&&!busy&&!introOn&&depT&&pA&&pA.has&&!jobs.length){warm=0;setCam();const m=mixv;idA=idB=cur;const b=pB;pB=pA;rB=rA;mixv=.5;goD=[0,-1,1.2];walkDraw(rt.w,rt.h,1);soft=.5;walkDraw(rt.w,rt.h,1);soft=0;mixv=m;pB=b;dirty=true}
  const gm=glassStep(dt);if(gm)over=true;
  if(cuEl.classList.contains('on')||(how.classList.contains('on')&&howFull))return;
  draw(now,still)}
