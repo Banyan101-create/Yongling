@@ -594,7 +594,14 @@ function resize(){needSize=false;W=innerWidth;H=innerHeight;dpr=Math.min(deviceP
 addEventListener('resize',()=>{needSize=true;wakeUp()});
 /* While you move, resolution may step down if this device misses its own rhythm. Standing still is always full quality, and it always climbs back. */
 let lvl=0,base=0,idleN=[],slowN=0,winN=0,goodN=0,upWait=240;const SC=[1,1,.88,.75];
-function govern(ms){if(ms>220)return;const lim=Math.max(22,(base||16.7)*1.45+3);winN++;if(ms>lim)slowN++;else goodN++;if(winN>=20){if(slowN>=11&&lvl<3){lvl++;goodN=0;upWait=Math.min(2400,upWait*1.6)}winN=slowN=0}if(goodN>upWait&&lvl>0){lvl--;goodN=0}}
+let winMs=0,dropMs=0,noUse=0;
+function govern(ms){if(ms>220)return;const lim=Math.max(22,(base||16.7)*1.45+3);winN++;winMs+=ms;if(ms>lim)slowN++;else goodN++;
+ if(winN>=20){const avg=winMs/winN;
+  /* a softer picture that is no faster helps nobody: the browser is keeping its own pace, so go straight back to full quality and stay there */
+  if(dropMs){if(avg>dropMs*.86){lvl=0;noUse=performance.now()+9e4}dropMs=0}
+  else if(slowN>=11&&lvl<3&&performance.now()>noUse){dropMs=avg;lvl++;goodN=0;upWait=Math.min(2400,upWait*1.6)}
+  winN=slowN=winMs=0}
+ if(goodN>upWait&&lvl>0){lvl--;goodN=0}}
 function wakeUp(){}
 document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden){lastT=0;dirty=true;raf=requestAnimationFrame(frame)}});
 function frame(now){raf=requestAnimationFrame(frame);const ms=lastT?now-lastT:16.7;lastT=now;if(!ctxLost)step(now,ms)}
