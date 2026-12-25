@@ -244,7 +244,7 @@ let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
 function nw(){return{s:0,n:0,r:0,b:null}}
-const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=7':k==='md'?'md/'+id+'.webp?v=10':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+(net.ext||'.webp?v=10');
+const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=11':k==='md'?'md/'+id+'.webp?v=11':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+(net.ext||'.webp?v=11');
 const slotOf=(id,k)=>k==='lo'||k==='md'?st(id)[k]:st(id).t[k];
 function nextOf(id,d=dirR){const L=MAIN.includes(id)?MAIN:RING;return L[L.indexOf(id)+d]}
 /* direction you will face on arriving at `to` from `from` */
@@ -262,8 +262,11 @@ function want(){const f=tgt||cur||first,L=[],seen=new Set(),add=(id,k,t,foc)=>{i
  if(nx){add(nx,'md',1);tilesBy(arriveU(nx,f),.52,hfov(),fov).slice(0,6).forEach(x=>add(nx,x.k,isFull(nx)))}
  A.forEach(x=>add(f,x.k,1));
  if(!saving()){ln.forEach(i=>add(i,'md',1));if(nx)tilesBy(arriveU(nx,f),.52,hfov(),fov).filter(x=>x.v).forEach(x=>add(nx,x.k,isFull(nx)));ln.forEach(i=>tilesBy(arriveU(i,f),.52,hfov(),fov).slice(0,6).forEach(x=>add(i,x.k,0)));
-  const m=MAIN.indexOf(f),R=m>=0?MAIN.slice(m).concat(MAIN.slice(0,m).reverse(),RING):RING.concat(MAIN);R.forEach(i=>add(i,'lo',0));if(fast||m>=0)R.slice(0,fast?99:6).forEach(i=>add(i,'md',0))}
+  const m=MAIN.indexOf(f),R=m>=0?MAIN.slice(m).concat(MAIN.slice(0,m).reverse(),RING):RING.concat(MAIN);R.forEach(i=>add(i,'lo',0));if(fast||m>=0)R.slice(0,fast?99:6).forEach(i=>add(i,'md',0));
+  /* nothing more to do for this spot: quietly fetch the rest of the walk, nearest stop first, so every later step is already here */
+  if(whole()&&cur&&!tgt&&opened&&vis.every(x=>has(f,x.k))){R.forEach(i=>add(i,'md',0));R.forEach(i=>tilesBy(arriveU(i,''),.52,hfov(),fov).slice(0,8).forEach(x=>add(i,x.k,0)));R.forEach(i=>{for(let k=0;k<NC*NR;k++)add(i,k,0)})}}
  return L}
+const whole=()=>{const c=navigator.connection;return!(c&&(c.type==='cellular'||/2g/.test(c.effectiveType||'')))};
 let pumpT=0;const pumpSoon=ms=>{clearTimeout(pumpT);pumpT=setTimeout(pump,ms||0)};
 function pump(){if(ctxLost)return;const L=want(),now=performance.now(),ix=new Map(L.map((w,i)=>[w.key,i])),f=tgt||cur||first,fast=kbps>8000,max=fast?12:kbps&&kbps<500?4:6;
  /* plates: full size where you are, half size next door, the rest given back */
@@ -288,7 +291,7 @@ let ibo={premultiplyAlpha:'none',colorSpaceConversion:'none'};
 async function bitmap(b){if(b instanceof Image){if(b.decode)await b.decode().catch(()=>{});return b}
  if(window.createImageBitmap){try{return ibo?await createImageBitmap(b,ibo):await createImageBitmap(b)}catch(e){if(ibo){ibo=null;return bitmap(b)}}}
  const u=URL.createObjectURL(b),i=new Image();i.src=u;try{await(i.decode?i.decode():new Promise((y,n)=>{i.onload=y;i.onerror=n}))}finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}return i}
-function decode(w,s){s.s=3;decoding++;bitmap(s.b).then(b=>{ups.push({w,s,b})},()=>{if(/avif/.test(net.ext||''))net.ext='.webp?v=10';s.b=null;s.s=0;s.n++;s.r=performance.now()+800*Math.pow(2,s.n)}).then(()=>{decoding--;if(!ups.length)pump();wakeUp()})}
+function decode(w,s){s.s=3;decoding++;bitmap(s.b).then(b=>{ups.push({w,s,b})},()=>{if(/avif/.test(net.ext||''))net.ext='.webp?v=11';s.b=null;s.s=0;s.n++;s.r=performance.now()+800*Math.pow(2,s.n)}).then(()=>{decoding--;if(!ups.length)pump();wakeUp()})}
 /* lay finished pieces on the plate: a couple per frame, each one fading in over what is already there */
 function layPieces(now){let n=0;while(ups.length&&n<(moving?1:3)){const{w,s,b}=ups.shift(),q=st(w.id);n++;const pl=q.pl;if(!pl||(typeof w.k==='number'&&pl.w<TW)){s.s=2;if(b.close)b.close();continue}
   const bw=b.width||b.naturalWidth,bh=b.height||b.naturalHeight,t=mkTex(bw,bh,1,typeof w.k!=="number");gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,b);if(b.close)b.close();
