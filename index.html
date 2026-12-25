@@ -8,9 +8,9 @@
 <script>
 /* Every file exists on several servers. Ask the quickest, and if it dawdles ask the next one too; whoever answers first wins. */
 (function(){
-var R='/gh/Banyan101-create/Yongling@',G=R+'ca4429fc1df9b3479c4bcdb5515c176f478eea17/',GP=R+'84523e50e339625dbe28a5f8231105e2aa001015/',GA=R+'50b84725134a6d62d4df898120659d5b5017752b/',
+var R='/gh/Banyan101-create/Yongling@',G=R+'e9119bdf5f01f3fce64f16844eee18480c5dd437/',GP=R+'84523e50e339625dbe28a5f8231105e2aa001015/',GA=R+'50b84725134a6d62d4df898120659d5b5017752b/',
 /* each stop's pictures keep their address until they change, so this device and the servers nearby never fetch the same thing twice */
-E={11:[R+'2adc847a2d28ce0f0b0b03af288a5703c4cdb321/',R+'cee7963147efafcd1688fcf2fabbc08fac0240ed/',R+'3bc55b17696aefad74e9b19274d9e9ba2f4b9a3c/'],12:[R+'5641d619bc4316bde2b269149190f5879f536403/',R+'5d199fae4b9536b88fb0f9c2484aba95d451bd69/',R+'37a8c4ad6782333d4beca83721c60d7ae1d8aebb/'],13:[R+'4f9d49519f79357a2310b7dfb16516ea49a6a7fe/',R+'4b46220331ea996ba8d41f059bfcb185b956273e/',R+'aecb758366e37dc603119661a07e4a56963387c9/'],14:[R+'8616afc4814873bc8890079fc8651e422150161c/',GP,GA],15:[G,GP,GA]},ED={p07:12,p10:14,p11:14,p12:14,p13:14,p14:14,p15:14,p153:14,p18:14,p21:12,p22:12,p29:12,p06:13,p08:13,p09:13,p26:13,p27:13,p28:13,depth:14},
+E={11:[R+'2adc847a2d28ce0f0b0b03af288a5703c4cdb321/',R+'cee7963147efafcd1688fcf2fabbc08fac0240ed/',R+'3bc55b17696aefad74e9b19274d9e9ba2f4b9a3c/'],12:[R+'5641d619bc4316bde2b269149190f5879f536403/',R+'5d199fae4b9536b88fb0f9c2484aba95d451bd69/',R+'37a8c4ad6782333d4beca83721c60d7ae1d8aebb/'],13:[R+'4f9d49519f79357a2310b7dfb16516ea49a6a7fe/',R+'4b46220331ea996ba8d41f059bfcb185b956273e/',R+'aecb758366e37dc603119661a07e4a56963387c9/'],14:[R+'8616afc4814873bc8890079fc8651e422150161c/',GP,GA],15:[G,GP,GA]},ED={p07:12,p10:14,p11:14,p12:14,p13:14,p14:14,p15:14,p153:14,p18:14,p21:12,p22:12,p29:12,p06:13,p08:13,p09:13,p26:13,p27:13,p28:13,depth:15},
 H=[['https://gcore.jsdelivr.net',900],['https://cdn.jsdelivr.net',1000],['https://fastly.jsdelivr.net',1100],['',2600]].map(function(a){return{b:a[0],t:a[1],n:0}});
 function edOf(p){var m=/^(?:pano|md|th)\/(p\d+|depth)/.exec(p);return m?ED[m[1]]||11:15}
 function base(p){var e=E[edOf(p)];return p.slice(0,5)==='pano/'?(p.indexOf('.avif')>0?e[2]:e[1]):e[0]}
@@ -25,7 +25,7 @@ var CN='yongling-11',box=window.caches?caches.open(CN).catch(function(){return n
 if(window.caches)caches.keys().then(function(k){k.forEach(function(n){if(/^yongling-/.test(n)&&n!==CN)caches.delete(n)})}).catch(function(){});
 /* what this device already holds: such pictures never wait in line behind a download */
 var have={};box.then(function(b){return b&&b.keys().then(function(k){k.forEach(function(r){have[r.url.slice(r.url.indexOf('/',9))]=1})})}).catch(function(){});
-setTimeout(function(){box.then(function(b){return b&&b.keys().then(function(k){k.forEach(function(r){var u=new URL(r.url),p=u.pathname.slice(1);if((/^(pano|md|th)\//.test(p)&&u.search!=='?v='+edOf(p))||(/^app/.test(p)&&u.search!=='?v=ca4429fc1df9b3479c4bcdb5515c176f478eea17'))b.delete(r)})})}).catch(function(){})},2e4);
+setTimeout(function(){box.then(function(b){return b&&b.keys().then(function(k){k.forEach(function(r){var u=new URL(r.url),p=u.pathname.slice(1);if((/^(pano|md|th)\//.test(p)&&u.search!=='?v='+edOf(p))||(/^app/.test(p)&&u.search!=='?v=e9119bdf5f01f3fce64f16844eee18480c5dd437'))b.delete(r)})})}).catch(function(){})},2e4);
 function late(q,ms){return Promise.race([q,new Promise(function(y){setTimeout(y,ms)})])}
 var net=window.__net=function(p,sig,hi,all){if(!/^(pano|md|th|ph|fonts|app)/.test(p))return race(p,sig,hi,all);var u='/'+p;
  return late(box.then(function(b){return b&&b.match(u)}).catch(function(){}),1500).then(function(r){return r?r.blob():race(p,sig,hi,all).then(function(b){box.then(function(c){if(c)return have[u]=1,c.put(u,new Response(b,{headers:{'content-type':b.type||'application/octet-stream'}}))}).catch(function(){});return b})})};
@@ -43,7 +43,7 @@ net.at=function(){var b=order()[0].b;return b?b+G:''};net.hosts=H;
 if('serviceWorker'in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('/sw.js').catch(function(){});navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='new'&&document.body&&document.body.classList.contains('intro'))location.reload()})}
 if(!window.fetch||!window.Promise){return}
 /* the program, raced everywhere at once; it also shows which server is quickest from here */
-var P=window.__pre={},h=location.hash.slice(1),id=/^p\d{2,3}$/.test(h)?h:'p01',app=net('app.js?v=ca4429fc1df9b3479c4bcdb5515c176f478eea17',null,1,1).then(function(b){return b.text()});
+var P=window.__pre={},h=location.hash.slice(1),id=/^p\d{2,3}$/.test(h)?h:'p01',app=net('app.js?v=e9119bdf5f01f3fce64f16844eee18480c5dd437',null,1,1).then(function(b){return b.text()});
 function pre(u){P[u]=net(u,null,1);P[u].catch(function(){})}
 pre('th/'+id+'.jpg'+net.v(id));pre('md/'+id+'.webp'+net.v(id));
 /* AVIF carries the same picture in about a quarter fewer bytes; browsers that cannot open it get WebP */
@@ -53,7 +53,7 @@ can.then(function(v){net.ext=v?'.avif':'.webp';var F={"p01":"2021101127221712","
 P['md/'+id+'.webp'+net.v(id)].then(fonts,fonts);
 function fonts(){[['500','normal','g500'],['400','italic','g400i'],['400','normal','g400']].forEach(function(f){net('fonts/'+f[2]+'.woff2',null,1).then(function(b){return b.arrayBuffer()}).then(function(a){return new FontFace('EB Garamond',a,{weight:f[0],style:f[1]}).load()}).then(function(x){document.fonts.add(x)}).catch(function(){})})}
 function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
-app.then(function(t){return can.then(function(){return t})}).then(function(t){ready(function(){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s)})},function(){ready(function(){var s=document.createElement('script');s.src='app.js?v=ca4429fc1df9b3479c4bcdb5515c176f478eea17';s.onerror=function(){document.body.insertAdjacentHTML('beforeend','<div class="err" role="alert"><b>The gate would not open</b><p>The tour could not be loaded. Check your connection and try again.</p><button onclick="location.reload()">Try again</button></div>')};document.body.appendChild(s)})})
+app.then(function(t){return can.then(function(){return t})}).then(function(t){ready(function(){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s)})},function(){ready(function(){var s=document.createElement('script');s.src='app.js?v=e9119bdf5f01f3fce64f16844eee18480c5dd437';s.onerror=function(){document.body.insertAdjacentHTML('beforeend','<div class="err" role="alert"><b>The gate would not open</b><p>The tour could not be loaded. Check your connection and try again.</p><button onclick="location.reload()">Try again</button></div>')};document.body.appendChild(s)})})
 })();
 </script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='5' fill='%23b3301c'/%3E%3Crect x='8' y='8' width='48' height='48' rx='2' fill='none' stroke='%23fbeee0' stroke-width='2.5'/%3E%3Ctext x='32' y='45' font-size='34' text-anchor='middle' fill='%23fbeee0' font-family='serif'%3E%E9%99%B5%3C/text%3E%3C/svg%3E">
