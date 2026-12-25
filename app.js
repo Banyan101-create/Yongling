@@ -189,7 +189,7 @@ float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)
 float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 grade(vec3 col,float r2,vec2 q){float l=lm(col);
  vec3 o=pow(col,vec3(.95));o=mix(o,o*o*(3.-2.*o),.24);o=mix(vec3(lm(o)),o,1.12);o*=1.-.07*smoothstep(.3,1.2,r2);
- vec3 u=pow(col,vec3(.90));u=mix(u,u*u*(3.-2.*u),.12);u=mix(vec3(lm(u)),u,.97);float lamp=exp(-r2*1.3);u*=mix(vec3(.95,.94,.93),vec3(1.05,1.025,.98),lamp);
+ vec3 u=pow(col,vec3(.93));float lamp=exp(-r2*1.3);u*=mix(vec3(.95),vec3(1.04),lamp);
  vec3 c=mix(o,u,ind);
  if(ngt>.001){float pool=exp(-dot(q*vec2(.9,1.25),q*vec2(.9,1.25))*3.4);vec3 n=pow(col,vec3(1.4))*mix(vec3(.06,.072,.11),vec3(1.0,.66,.38),pool);c=mix(c,n,ngt);}
  return c;}
@@ -244,7 +244,7 @@ let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
 function nw(){return{s:0,n:0,r:0,b:null}}
-const url=(id,k)=>k==='lo'?'th/'+id+'.jpg?v=11':k==='md'?'md/'+id+'.webp?v=11':'pano/'+id+'/'+((k/NC)|0)+(k%NC)+(net.ext||'.webp?v=11');
+const url=(id,k)=>k==='lo'?'th/'+id+'.jpg'+net.v(id):k==='md'?'md/'+id+'.webp'+net.v(id):'pano/'+id+'/'+((k/NC)|0)+(k%NC)+(net.ext||'.webp')+net.v(id);
 const slotOf=(id,k)=>k==='lo'||k==='md'?st(id)[k]:st(id).t[k];
 function nextOf(id,d=dirR){const L=MAIN.includes(id)?MAIN:RING;return L[L.indexOf(id)+d]}
 /* direction you will face on arriving at `to` from `from` */
@@ -291,7 +291,7 @@ let ibo={premultiplyAlpha:'none',colorSpaceConversion:'none'};
 async function bitmap(b){if(b instanceof Image){if(b.decode)await b.decode().catch(()=>{});return b}
  if(window.createImageBitmap){try{return ibo?await createImageBitmap(b,ibo):await createImageBitmap(b)}catch(e){if(ibo){ibo=null;return bitmap(b)}}}
  const u=URL.createObjectURL(b),i=new Image();i.src=u;try{await(i.decode?i.decode():new Promise((y,n)=>{i.onload=y;i.onerror=n}))}finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}return i}
-function decode(w,s){s.s=3;decoding++;bitmap(s.b).then(b=>{ups.push({w,s,b})},()=>{if(/avif/.test(net.ext||''))net.ext='.webp?v=11';s.b=null;s.s=0;s.n++;s.r=performance.now()+800*Math.pow(2,s.n)}).then(()=>{decoding--;if(!ups.length)pump();wakeUp()})}
+function decode(w,s){s.s=3;decoding++;bitmap(s.b).then(b=>{ups.push({w,s,b})},()=>{if(/avif/.test(net.ext||''))net.ext='.webp';s.b=null;s.s=0;s.n++;s.r=performance.now()+800*Math.pow(2,s.n)}).then(()=>{decoding--;if(!ups.length)pump();wakeUp()})}
 /* lay finished pieces on the plate: a couple per frame, each one fading in over what is already there */
 function layPieces(now){let n=0;while(ups.length&&n<(moving?1:3)){const{w,s,b}=ups.shift(),q=st(w.id);n++;const pl=q.pl;if(!pl||(typeof w.k==='number'&&pl.w<TW)){s.s=2;if(b.close)b.close();continue}
   const bw=b.width||b.naturalWidth,bh=b.height||b.naturalHeight,t=mkTex(bw,bh,1,typeof w.k!=="number");gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,b);if(b.close)b.close();
@@ -393,7 +393,7 @@ let nxGo=null;
 function setPlace(){const s=S[cur],ci=chapOf(cur),[n,m]=countOf(cur),list=MAIN.includes(cur)?MAIN:RING,i=list.indexOf(cur);
  for(const p of['c','d']){$(p+'Zh').textContent=s.zh;$(p+'T').textContent=s.en;$(p+'N').textContent=CH[ci][1]+', stop '+n+' of '+m}
  $('plP').textContent=s.p;$('plA').innerHTML='<b>Picture it.</b> '+esc(s.a);
- const ks=(s.hot||[]).filter(h=>h.ph).map(h=>h.ph),ph=$('plPh');ph.innerHTML=ks.map(k=>`<button data-k="${k}"><img src="${net.at()}ph/s/${k}.webp" data-l="ph/s/${k}.webp" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"><span>${esc(PH[k][1])}</span></button>`).join('');ph.style.display=ks.length?'':'none';ph.querySelectorAll('button').forEach(b=>b.onclick=()=>openCU(b.dataset.k));
+ const ks=(s.hot||[]).filter(h=>h.ph).map(h=>h.ph),ph=$('plPh');ph.innerHTML=ks.map(k=>`<button data-k="${k}"><img src="${net.at()}ph/s/${k}.webp?v=12" data-l="ph/s/${k}.webp?v=12" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"><span>${esc(PH[k][1])}</span></button>`).join('');ph.style.display=ks.length?'':'none';ph.querySelectorAll('button').forEach(b=>b.onclick=()=>openCU(b.dataset.k));
  const L=$('plL');L.textContent='';const add=(t,f)=>{const b=document.createElement('button');b.innerHTML='<span>'+esc(t)+'</span>'+arrowR;b.onclick=f;L.appendChild(b)};
  if(s.how)add('How the arches hold up the hill',openHow);if(s.ring)add('Walk the garden path round the mound',()=>go('p192','jump'));if(s.ringStop)add(cur==='p29'?'Rejoin the walk to the tomb':'Back to the walk to the tomb',()=>go(cur==='p29'?'p05':'p06','jump'));L.style.display=L.children.length?'':'none';
  const end=i>=list.length-1,nx=end?(list===MAIN?'p192':'p05'):list[i+1];nxGo=()=>go(nx,end?'jump':undefined);
@@ -485,9 +485,9 @@ let hinted=true;function hint(on){if(!on&&hinted&&document.body.classList.contai
 
 /* ---------- close-up: quick version first, full camera resolution right after ---------- */
 const cuEl=$('cu'),cuImg=$('cui'),cuF=$('cuf'),cuW=$('cuw');let cs=1,cx=0,cy=0,cbase=1,cw0=1600,ch0=1200,cp=new Map(),cpd=0,cps=1,cuFrom=null;
-cuImg.onload=()=>{cw0=cuImg.naturalWidth;ch0=cuImg.naturalHeight;fitCU();cuImg.classList.add('ok')};let cuK='';cuImg.onerror=()=>{if(cuK&&cuImg.src.includes('jsdelivr')){cuImg.src='ph/'+cuK+'.jpg';return}if(cuEl.classList.contains('on')){closeCU();note('That photo did not load. Check your connection, then try again.')}};cuF.onload=()=>cuF.classList.add('ok');
+cuImg.onload=()=>{cw0=cuImg.naturalWidth;ch0=cuImg.naturalHeight;fitCU();cuImg.classList.add('ok')};let cuK='';cuImg.onerror=()=>{if(cuK&&cuImg.src.includes('jsdelivr')){cuImg.src='ph/'+cuK+'.jpg?v=12';return}if(cuEl.classList.contains('on')){closeCU();note('That photo did not load. Check your connection, then try again.')}};cuF.onload=()=>cuF.classList.add('ok');
 function fitCU(){cbase=isPh()||W<H?Math.min(W/cw0,H/ch0):Math.min(W/cw0,H/ch0);cs=1;cx=cy=0;applyCU()}
-function openCU(k){const d=PH[k];if(!cuEl.classList.contains('on'))cuFrom=document.activeElement;for(const i of[cuImg,cuF]){i.classList.remove('ok');i.removeAttribute('src')}cuEl.style.setProperty('--bg','url("'+net.at()+'ph/s/'+k+'.webp")');cuK=k;cuImg.src=net.at()+'ph/'+k+'.jpg';cuImg.alt=d[1];cuF.src=net.at()+'ph/full/'+k+'.webp';
+function openCU(k){const d=PH[k];if(!cuEl.classList.contains('on'))cuFrom=document.activeElement;for(const i of[cuImg,cuF]){i.classList.remove('ok');i.removeAttribute('src')}cuEl.style.setProperty('--bg','url("'+net.at()+'ph/s/'+k+'.webp?v=12")');cuK=k;cuImg.src=net.at()+'ph/'+k+'.jpg?v=12';cuImg.alt=d[1];cuF.src=net.at()+'ph/full/'+k+'.webp?v=12';
  $('cuT').innerHTML=esc(d[1])+' <span lang="zh">'+esc(d[0])+'</span>';$('cuP').textContent=d[2];$('cuA').innerHTML='<b>Picture it.</b> '+esc(d[3]);cuEl.classList.add('on');modal(cuEl,true);$('cux').focus({preventScroll:true})}
 function closeCU(){if(!cuEl.classList.contains('on'))return;cuEl.classList.remove('on');modal(cuEl,false);dirty=true;wakeUp();if(cuFrom&&cuFrom.isConnected){quietFocus=true;cuFrom.focus({preventScroll:true});quietFocus=false}cuFrom=null}
 function applyCU(){const s=cbase*cs,w=cw0*s,h=ch0*s,up=isPh()?-Math.min(H*.16,Math.max(0,(H-h)/2-76))*clamp01(2-cs):0,mx=Math.max(0,(w-W)/2)+60,my=Math.max(0,(h-H)/2)+60;if(cs>1){cx=Math.max(-mx,Math.min(mx,cx));cy=Math.max(-my,Math.min(my,cy))}else cx=cy=0;for(const i of[cuImg,cuF]){i.style.width=cw0+'px';i.style.height=ch0+'px';i.style.transform=`translate(${-w/2+cx}px,${-h/2+cy+up}px) scale(${s})`}cuEl.classList.toggle('z',cs>1.05)}
