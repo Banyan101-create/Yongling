@@ -168,10 +168,15 @@ vec3 crisp(sampler2D t,vec2 uv,ivec2 s){vec2 pp=uv*vec2(s)-.5,fp=floor(pp);pp-=f
  tap(ac,aw,vec2(0.,-1.)-pp,dir,l2,lob,clp,b);tap(ac,aw,vec2(1.,-1.)-pp,dir,l2,lob,clp,c);tap(ac,aw,vec2(-1.,1.)-pp,dir,l2,lob,clp,i);tap(ac,aw,vec2(0.,1.)-pp,dir,l2,lob,clp,j);tap(ac,aw,-pp,dir,l2,lob,clp,f);tap(ac,aw,vec2(-1.,0.)-pp,dir,l2,lob,clp,e);
  tap(ac,aw,vec2(1.,1.)-pp,dir,l2,lob,clp,k);tap(ac,aw,vec2(2.,1.)-pp,dir,l2,lob,clp,l);tap(ac,aw,vec2(2.,0.)-pp,dir,l2,lob,clp,h);tap(ac,aw,vec2(1.,0.)-pp,dir,l2,lob,clp,g);tap(ac,aw,vec2(1.,2.)-pp,dir,l2,lob,clp,o);tap(ac,aw,vec2(0.,2.)-pp,dir,l2,lob,clp,n);
  return clamp(ac/aw,min(min(f,g),min(j,k)),max(max(f,g),max(j,k)));}
+/* on the move: a smooth curve through 16 pixels in five fetches, so enlarged edges stay clean lines instead of little steps */
+vec3 fluid(sampler2D t,vec2 uv,vec2 z){vec2 p=uv*z-.5,f=fract(p),b=p-f+.5;vec2 f2=f*f,f3=f2*f;
+ vec2 w0=-.4*f3+.8*f2-.4*f,w1=1.6*f3-2.6*f2+1.,w2=-1.6*f3+2.2*f2+.4*f,w3=.4*f3-.4*f2;w0+=.03*(1.-f);w3+=.03*f;w1-=.03*(1.-f);w2-=.03*f;
+ vec2 g=w1+w2,m=(b+w2/g)/z,l=(b-1.)/z,h=(b+2.)/z;
+ vec4 c=vec4(textureLod(t,m,0.).rgb,1.)*(g.x*g.y)+vec4(textureLod(t,vec2(m.x,l.y),0.).rgb,1.)*(g.x*w0.y)+vec4(textureLod(t,vec2(l.x,m.y),0.).rgb,1.)*(w0.x*g.y)+vec4(textureLod(t,vec2(h.x,m.y),0.).rgb,1.)*(w3.x*g.y)+vec4(textureLod(t,vec2(m.x,h.y),0.).rgb,1.)*(g.x*w3.y);return max(c.rgb/c.a,0.);}
 vec3 look(sampler2D t,vec3 v,float r){vec2 uv=vec2(.75+(atan(v.x,-v.z)+r)/(2.*PI),.5-asin(clamp(v.y,-1.,1.))/PI);
  vec2 dx=dFdx(uv),dy=dFdy(uv);dx.x-=round(dx.x);dy.x-=round(dy.x);ivec2 s=textureSize(t,0);
- float m=max(length(dx*vec2(s)),length(dy*vec2(s))),w=hq*(1.-smoothstep(.8,1.1,m));
- vec3 c=vec3(0.);if(w<.999)c=textureGrad(t,uv,dx,dy).rgb;if(w>.001)c=mix(c,crisp(t,vec2(fract(uv.x),uv.y),s),w);return c;}
+ float m=max(length(dx*vec2(s)),length(dy*vec2(s))),near=1.-smoothstep(.8,1.1,m),w=hq*near;
+ vec3 c=vec3(0.);if(w<.999){if(near<.999)c=textureGrad(t,uv,dx,dy).rgb;if(near>.001)c=mix(c,fluid(t,uv,vec2(s)),near);}if(w>.001)c=mix(c,crisp(t,vec2(fract(uv.x),uv.y),s),w);return c;}
 void main(){vec2 n=gl_FragCoord.xy/res*2.-1.;vec3 d=normalize(M*vec3((n.x+pj.y)*pj.x,(n.y+pj.w)*pj.z,-1.));
  vec3 a=look(tA,proxy(cam,d,eA),rA);if(mixv>.001)a=mix(a,look(tB,proxy(cam-cB,d,eB),rB),mixv);O=vec4(a,1.);}`;
 /* while walking, each photo is laid over the real shape of its place, so near things pass quicker than far ones */
@@ -253,7 +258,7 @@ const tri=()=>gl.drawArrays(gl.TRIANGLES,0,3);
 /* full size is 5152 x 2576; the few devices that cannot hold that get half */
 const HD=gl.getParameter(gl.MAX_TEXTURE_SIZE)>=6000&&(navigator.deviceMemory||8)>2,TW=HD?5152:2576,TH=TW/2,NC=8,NR=4,TL=TW/NC,HW=1288,PRE=window.__pre||{},net=window.__net,T={},jobs=[],ups=[],flying=new Map();
 /* the shape of every place, one small file */
-let depAsk=false,warm=0;function getDepth(){if(depAsk)return;depAsk=true;net('md/depth.webp?v=14').then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(b=>{depthIn(b);warm=1}).catch(()=>{})}
+let depAsk=false,warm=0;function getDepth(){if(depAsk)return;depAsk=true;net('md/depth.webp?v=15').then(b=>createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'})).then(b=>{depthIn(b);warm=1}).catch(()=>{})}
 let tgt=null,gaze=null,dirR=1,kbps=0,decoding=0,imgMode=false,netOK=false,dirty=true,ctxLost=false,focusAt=performance.now(),loadLog={};
 const conn=navigator.connection||{},saving=()=>!!conn.saveData;
 function st(id){return T[id]||(T[id]={lo:nw(),md:nw(),t:Array.from({length:NC*NR},nw),pl:null})}
@@ -352,7 +357,7 @@ let cur=null,aCur=0,busy=false,moving=false,queued=null,introOn=false,yaw=0,pitc
 let pA=null,pB=null,rA=0,rB=0,mixv=0,camP=[0,0,0],cBp=[0,0,0],EA=[15,0,EYE,0],EB=[15,0,EYE,0],mb=0,dim=0,night=0,ind=0,arrowsOn=0,arrowGoal=0;
 let arrows=[],lit=null,puck=null;
 /* how each step goes: [the two photos line up exactly, metres walked in the first, metres in the second, small corrections in degrees] */
-const WK={"p01>p02":[0,1.9,2.6,0,0],"p02>p01":[0,2.6,1.3,0,0],"p02>p03":[1,4.31,4.31,-2.2,-1.0],"p03>p02":[1,4.31,4.31,-1.2,1.0],"p03>p04":[1,7.85,7.85,-0.3,1.1],"p04>p03":[1,7.85,7.85,-1.4,-1.1],"p04>p05":[1,4.25,4.25,2.0,2.7],"p05>p04":[1,4.25,4.25,-0.7,-2.7],"p05>p06":[1,6.83,6.83,-1.5,-2.9],"p06>p05":[1,6.83,6.83,1.4,2.9],"p06>p07":[0,2.6,1.84,0,0],"p07>p06":[0,1.84,2.6,0,0],"p07>p08":[0,1.23,1.75,0,0],"p08>p07":[0,1.75,1.23,0,0],"p08>p09":[0,2.6,2.03,0,0],"p09>p08":[0,2.03,2.6,0,0],"p09>p10":[0,1.98,2.6,0,0],"p10>p09":[0,2.6,1.98,0,0],"p10>p11":[0,2.6,2.6,0,0],"p11>p10":[0,2.6,2.6,0,0],"p11>p12":[0,2.6,2.6,0,0],"p12>p11":[0,2.6,2.6,0,0],"p12>p13":[0,2.6,2.02,0,0],"p13>p12":[0,2.02,2.6,0,0],"p13>p14":[0,1.54,2.03,0,0],"p13>p18":[0,1.46,2.08,0,0],"p14>p13":[0,2.03,1.54,0,0],"p14>p15":[1,3.56,3.56,1.6,1.5],"p18>p13":[0,2.08,1.46,0,0],"p18>p153":[0,1.46,1.47,0,0],"p15>p14":[1,3.56,3.56,0.1,-1.5],"p15>p153":[0,2.09,1.58,0,0],"p153>p15":[0,1.58,2.09,0,0],"p153>p18":[0,1.47,1.46,0,0],"p192>p20":[0,2.6,2.27,0,0],"p20>p192":[0,2.27,2.6,0,0],"p20>p21":[0,2.6,2.6,0,0],"p21>p20":[0,2.6,1.2,0,0],"p21>p22":[0,2.6,2.6,0,0],"p22>p21":[0,2.6,2.6,0,0],"p22>p24":[0,2.6,2.6,0,0],"p24>p22":[0,2.6,2.6,0,0],"p24>p26":[1,6.22,6.22,0.4,-4.5],"p26>p24":[1,6.22,6.22,4.9,4.5],"p26>p27":[0,2.6,2.6,0,0],"p27>p26":[0,2.6,2.6,0,0],"p27>p28":[0,2.6,2.6,0,0],"p28>p27":[0,2.6,2.6,0,0],"p28>p29":[0,2.6,2.6,0,0],"p29>p28":[0,2.6,2.6,0,0]},DI='p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12 p13 p14 p18 p15 p153 p192 p20 p21 p22 p24 p26 p27 p28 p29'.split(' ');
+const WK={"p01>p02":[0,1.9,2.6,0,0],"p02>p01":[0,2.6,1.3,0,0],"p02>p03":[1,4.31,4.31,-2.2,-1.0],"p03>p02":[1,4.31,4.31,-1.2,1.0],"p03>p04":[1,7.85,7.85,-0.3,1.1],"p04>p03":[1,7.85,7.85,-1.4,-1.1],"p04>p05":[1,4.25,4.25,2.0,2.7],"p05>p04":[1,4.25,4.25,-0.7,-2.7],"p05>p06":[1,6.83,6.83,-1.5,-2.9],"p06>p05":[1,6.83,6.83,1.4,2.9],"p06>p07":[0,2.6,1.84,0,0],"p07>p06":[0,1.84,2.6,0,0],"p07>p08":[0,1.23,1.75,0,0],"p08>p07":[0,1.75,1.23,0,0],"p08>p09":[0,2.6,2.03,0,0],"p09>p08":[0,2.03,2.6,0,0],"p09>p10":[0,1.98,1.3,0,0],"p10>p09":[0,1.5,1.98,0,0],"p10>p11":[0,1.5,1.3,0,0],"p11>p10":[0,1.5,1.3,0,0],"p11>p12":[0,1.5,1.3,0,0],"p12>p11":[0,1.5,1.3,0,0],"p12>p13":[0,1.5,1.3,0,0],"p13>p12":[0,1.5,1.3,0,0],"p13>p14":[0,1.5,1.3,0,0],"p13>p18":[0,1.46,1.3,0,0],"p14>p13":[0,1.5,1.3,0,0],"p14>p15":[1,3.56,3.56,1.6,1.5],"p18>p13":[0,1.5,1.3,0,0],"p18>p153":[0,1.46,1.3,0,0],"p15>p14":[1,3.56,3.56,0.1,-1.5],"p15>p153":[0,1.5,1.3,0,0],"p153>p15":[0,1.5,1.3,0,0],"p153>p18":[0,1.47,1.3,0,0],"p192>p20":[0,2.6,2.27,0,0],"p20>p192":[0,2.27,2.6,0,0],"p20>p21":[0,2.6,2.6,0,0],"p21>p20":[0,2.6,1.2,0,0],"p21>p22":[0,2.6,2.6,0,0],"p22>p21":[0,2.6,2.6,0,0],"p22>p24":[0,2.6,2.6,0,0],"p24>p22":[0,2.6,2.6,0,0],"p24>p26":[1,6.22,6.22,0.4,-4.5],"p26>p24":[1,6.22,6.22,4.9,4.5],"p26>p27":[0,2.6,2.6,0,0],"p27>p26":[0,2.6,2.6,0,0],"p27>p28":[0,2.6,2.6,0,0],"p28>p27":[0,2.6,2.6,0,0],"p28>p29":[0,2.6,2.6,0,0],"p29>p28":[0,2.6,2.6,0,0]},DI='p01 p02 p03 p04 p05 p06 p07 p08 p09 p10 p11 p12 p13 p14 p18 p15 p153 p192 p20 p21 p22 p24 p26 p27 p28 p29'.split(' ');
 let idA=null,idB=null,walkOn=false,camQ=[0,0,0],goD=[0,-1,1.2],soft=0,carry=0;
 /* a path through time with a set speed at both ends, so one step can flow into the next */
 function plan(s0,v0,v1,T,t0){return{s0,v0,v1,T,t0}}
@@ -588,7 +593,7 @@ function resize(){needSize=false;W=innerWidth;H=innerHeight;dpr=Math.min(deviceP
  const nb=baseFov();if(lastBase&&!introOn&&Math.abs(nb-lastBase)>.5)fov=Math.max(FMIN,Math.min(FMAX,fov*nb/lastBase));lastBase=nb;dirty=true;gUntil=performance.now()+600;if(cuEl.classList.contains('on'))fitCU()}
 addEventListener('resize',()=>{needSize=true;wakeUp()});
 /* While you move, resolution may step down if this device misses its own rhythm. Standing still is always full quality, and it always climbs back. */
-let lvl=0,base=0,idleN=[],slowN=0,winN=0,goodN=0,upWait=240;const SC=[1,.8,.62,.5];
+let lvl=0,base=0,idleN=[],slowN=0,winN=0,goodN=0,upWait=240;const SC=[1,1,.88,.75];
 function govern(ms){if(ms>220)return;const lim=Math.max(22,(base||16.7)*1.45+3);winN++;if(ms>lim)slowN++;else goodN++;if(winN>=20){if(slowN>=11&&lvl<3){lvl++;goodN=0;upWait=Math.min(2400,upWait*1.6)}winN=slowN=0}if(goodN>upWait&&lvl>0){lvl--;goodN=0}}
 function wakeUp(){}
 document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden){lastT=0;dirty=true;raf=requestAnimationFrame(frame)}});
@@ -617,7 +622,7 @@ function walkDraw(vw,vh,hq){const u=use(P.walk);target(rt,vw,vh);gl.enable(gl.DE
   gl.colorMask(false,false,false,false);gl.drawElements(gl.TRIANGLES,walkN,gl.UNSIGNED_INT,0);gl.colorMask(true,true,true,true);if(a<1){gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE)}gl.drawElements(gl.TRIANGLES,walkN,gl.UNSIGNED_INT,0);gl.disable(gl.BLEND)};
  if(mixv<.999)one(idA,pA,rA,camP,1);if(mixv>.001)one(idB,pB,rB,camQ,mixv<.999?mixv:1);gl.disable(gl.DEPTH_TEST)}
 const howFull=true;function wide(){return W>700&&W>H}
-function draw(now,still,force){if(!pA)return;setCam();const sc=still||force?1:SC[lvl],hq=still||force||lvl<2?1:0;
+function draw(now,still,force){if(!pA)return;setCam();const sc=still||force?1:SC[lvl],hq=still||force||lvl<1?1:0;
  const s=[yaw.toFixed(3),pitch.toFixed(3),(fov*jz).toFixed(3),cardS.toFixed(4),cardV.toFixed(4),mixv.toFixed(3),soft.toFixed(2),camP[0].toFixed(3),camP[2].toFixed(3),sc,hq].join();const pano=dirty||s!==sig||force;if(!pano&&!over&&!(mb>0)&&draw.x===dim+ind*3+night*7)return;draw.x=dim+ind*3+night*7;
  const vw=Math.round(rt.w*sc),vh=Math.round(rt.h*sc);let u;gl.disable(gl.BLEND);
  if(pano){sig=s;dirty=false;draw.s=sc;if(moving&&walkOn&&depT&&pB)walkDraw(vw,vh,hq);else{u=use(P.pano);target(rt,vw,vh);tex(0,pA.t,u.tA);tex(1,(pB||pA).t,u.tB);
@@ -629,7 +634,7 @@ function draw(now,still,force){if(!pA)return;setCam();const sc=still||force?1:SC
   /* a small soft copy for the glass */
   const sx=vw/rt.w,sy=vh/rt.h;u=use(P.blur);for(const[src,dst,dx,dy,a,b]of[[rt,g1,1/g1.w,0,sx,sy],[g1,g2,0,1/g1.h,1,1],[g2,g1,1.7/g1.w,0,1,1],[g1,g2,0,1.7/g1.h,1,1]]){target(dst);tex(0,src.t,u.t);gl.uniform2f(u.res,dst.w,dst.h);gl.uniform2f(u.dv,dx,dy);gl.uniform2f(u.uvS,a,b);tri()}}
  const S0=draw.s||1;u=use(P.comp);target(null);tex(0,rt.t,u.t);tex(1,g2.t,u.g);gl.uniform2f(u.res,canvas.width,canvas.height);gl.uniform2f(u.uvS,Math.round(rt.w*S0)/rt.w,Math.round(rt.h*S0)/rt.h);gl.uniform2f(u.tpx,1/(rt.w*S0),1/(rt.h*S0));gl.uniform2f(u.ctr,.5+cardS/2,.5+cardV/2+(introOn?.03:0));
- gl.uniform1f(u.off,Math.max(1,Math.min(2.4,rt.h*S0/2*pmy*D2R/(TW/360)*.5)));gl.uniform1f(u.k,mb>.004?0:HD?.4:.62);gl.uniform1f(u.mb,mb);gl.uniform1f(u.dim,dim);gl.uniform1f(u.ind,ind);gl.uniform1f(u.ngt,night);gl.uniform1f(u.dpr,dpr);gl.uniform4fv(u.R,gBuf);gl.uniform2fv(u.Q,qBuf);tri();
+ gl.uniform1f(u.off,Math.max(1,Math.min(2.4,rt.h*S0/2*pmy*D2R/(TW/360)*.5)));gl.uniform1f(u.k,mb>.004?0:(HD?.4:.62)*(1-.8*soft));gl.uniform1f(u.mb,mb);gl.uniform1f(u.dim,dim);gl.uniform1f(u.ind,ind);gl.uniform1f(u.ngt,night);gl.uniform1f(u.dpr,dpr);gl.uniform4fv(u.R,gBuf);gl.uniform2fv(u.Q,qBuf);tri();
  over=false;if(pano){placeHots();draw.n=(draw.n||0)+1;if((still||draw.n%4===0)&&mapP.classList.contains('on'))updCone()}}
 
 /* ---------- opening ---------- */
