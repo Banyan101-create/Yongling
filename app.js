@@ -225,11 +225,11 @@ void main(){vec2 n=gl_FragCoord.xy/res*2.-1.;vec3 v=normalize(M*vec3((n.x+pj.y)*
  if(hole.y<.01){if(d.z>0.)t=min(t,(zf-c.z)/d.z);vec3 X=c+d*t;float m=smoothstep(.1,.9,(s-.5)*1.9+.5+.3*clamp(log(length(X)/length(X-oB)),-1.2,1.2)*sin(PI*s));if(m<.996)a=look(tA,at(X,nn.x),0.);if(m>.004)a=mix(a,look(tB,at(X-oB,nn.y),0.),m);O=vec4(a,1.);return;}
  float gap=zf-c.z;if(gap>0.){float w=d.z>1e-4?gap/d.z:1e5;if(w<=t||d.z>1e-4&&w<t*1.0001){t=w;}
   if(d.z>1e-4){vec3 X=c+d*w;vec2 q=vec2(X.x-hole.x,X.y);float hs=hole.z-hole.y*ar,e=q.y<hs?hole.y-abs(q.x):(1.-length(vec2(q.x/hole.y,(q.y-hs)/max(hole.z-hs,1e-3))))*hole.y;if(t>=w-1e-3||q.y<=-1.6)k=smoothstep(-.03,.06,e)*fd;}
-  k=max(k,(1.-smoothstep(.05,.75,gap))*fd);if(k<.999)a=look(tA,at(c+d*t,nn.x),0.);}else k=1.;
+  k=max(k,(1.-smoothstep(.05,1.5,gap))*fd);if(k<.999)a=look(tA,at(c+d*t,nn.x),0.);}else k=1.;
  if(k>.001){vec3 o=c-oB;a=mix(a,look(tB,at(o+d*room(o,d,rb,0.),nn.y),0.),k);}O=vec4(a,1.);}`;
 /* headings in each photo, metres to the wall and to the next stop, how far the ground drops, the opening (centre, half width, top above the eye, arch), then the rooms on either side (half width, where the vault springs, its crown) */
 const FW={'p06>p07':{n:[24.7,20.3],z:13.7,L:10.7,by:-1.08,h:[0,0,0],ar:0,a:[3.2,40,41],b:[3.2,40,41]},
-'p07>p08':{n:[20,46.8],z:3,L:7.5,by:-.8,slow:900,h:[0,1.05,-.04],ar:.02,a:[3.2,40,41],b:[2.1,-.3,1.9]},
+'p07>p08':{n:[20,46.8],z:3,L:7.5,by:-.8,slow:1500,h:[0,1.05,-.04],ar:.02,a:[3.2,40,41],b:[2.1,-.3,1.9]},
 'p08>p09':{n:[46.8,.4],z:19.7,L:12.8,by:0,h:[0,0,0],ar:0,a:[2.15,-.25,1.95],b:[2.15,-.25,1.95]},
 'p09>p08':{n:[182.5,227.2],z:15.8,L:12.8,by:0,h:[0,0,0],ar:0,a:[2.15,-.25,1.95],b:[2.15,-.25,1.95]},
 'p07>p06':{n:[192,201.6],z:40,L:10.7,by:1.08,h:[0,0,0],ar:0,a:[3.2,40,41],b:[3.2,40,41]},
