@@ -454,14 +454,13 @@ function thumb(el,id,from){const b=st(id).md.b||st(id).lo.b||null,u=arriveU(id,f
 function thumbsIn(id){const e=$('mpI');if(e._w&&e._w[0]===id)thumb(e,...e._w)}
 const TU={};function thumbURL(id,b){if(!TU[id]||TU[id].b!==b){if(TU[id])URL.revokeObjectURL(TU[id].u);TU[id]={b,u:URL.createObjectURL(b)}}return TU[id].u}
 let nxGo=null;
-if(!$('bed')){const b=document.createElement('button');b.id='bed';b.hidden=true;b.textContent='See his coffin from above';$('more').before(b)}   /* a page saved before this button existed */
 function setPlace(){const s=S[cur],list=MAIN.includes(cur)?MAIN:RING,i=list.indexOf(cur);
  for(const p of['c','d']){$(p+'T').textContent=s.en;$(p+'Zh').textContent=s.zh}$('plP').textContent=s.p;$('plA').innerHTML='<b>Picture it.</b> '+esc(s.a);
  const ks=(s.hot||[]).filter(h=>h.ph).map(h=>h.ph).sort((a,b)=>FIG.indexOf(a)-FIG.indexOf(b)),ph=$('plPh');ph.innerHTML=ks.map(k=>`<button data-k="${k}" aria-label="${figNo(k)}, ${esc(PH[k][1])}"><img src="${net.at()}ph/s/${k}.webp?v=12" data-l="ph/s/${k}.webp?v=12" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"><span>${figNo(k)}<b>${esc(PH[k][1])}</b></span></button>`).join('');ph.style.display=ks.length?'':'none';ph.querySelectorAll('button').forEach(b=>b.onclick=()=>openCU(b.dataset.k));
  const L=$('plL');L.textContent='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;L.appendChild(b)};
  if(s.how)add('How the arches hold up the hill',openHow);if(s.ring)add('Walk the garden path round the mound',()=>go('p192','jump'));if(s.ringStop)add(cur==='p29'?'Rejoin the walk to the tomb':'Back to the walk to the tomb',()=>go(cur==='p29'?'p05':'p06','jump'));L.style.display=L.children.length?'':'none';
  $('bed').hidden=!BED.includes(cur);if(BED.includes(cur)){insReady();add('Wang Jian’s coffin from above',()=>openIns());add('Meet the 24 musicians and dancers',()=>openIns('band'));add('Meet the twelve guardians',()=>openIns('guard'));L.style.display=''}
- {const c=$('plC');if(c){const y=['p11','p12','p13','p14','p18'].includes(cur),t=['p10','p15','p153'].includes(cur);c.style.display=y||t?'':'none';c.innerHTML=(y?'The tomb was too dark for the 360 camera, so the walls here are rebuilt from a sharp <a href="https://commons.wikimedia.org/wiki/File:20250512_Middle_room_of_the_Yong_Ling.jpg" target="_blank" rel="noopener">photograph by Yumeto</a> (CC BY-SA 4.0, changed). This view is shared under the same licence. ':'')+(y||t?'Where no photo shows a wall, its stonework is borrowed from the walls nearby'+(t?', using a photograph by Yumeto (CC BY-SA 4.0, changed). This view is shared under the same licence':'')+'.':'')}}
+ {const c=$('plC');if(c){const y=['p11','p12','p13','p14','p18'].includes(cur),t=['p10','p15','p153'].includes(cur);c.style.display=y||t?'':'none';c.innerHTML=(y?'The tomb was too dark for the 360 camera, so the walls here are rebuilt from a sharp <a href="https://commons.wikimedia.org/wiki/File:20250512_Middle_room_of_the_Yong_Ling.jpg" target="_blank" rel="noopener">photograph by Yumeto</a> (CC BY-SA 4.0, changed). This view is shared under the same licence. ':'')+(y||t?'Where no photo shows a wall or a floor, its stones and tiles are borrowed from the ones nearby'+(t?', using a photograph by Yumeto (CC BY-SA 4.0, changed). This view is shared under the same licence':'')+'.':'')+(cur==='p11'?' The left door was cut off in the 360 picture and is completed from its twin on the right.':'')}}
  const end=i>=list.length-1,nx=end?(list===MAIN?'p192':'p05'):list[i+1];nxGo=()=>go(nx,end?'jump':undefined);
  $('nxS').textContent=end?'After this':'Next';$('nxT').textContent=end?(list===MAIN?'Garden path':'Rejoin the walk'):S[nx].en;$('bNext').setAttribute('aria-label','Next stop: '+$('nxT').textContent);
  const bp=$('bPrev');bp.disabled=i<=0;bp.setAttribute('aria-label',i>0?'Back to '+S[list[i-1]].en:'Back');bp.onclick=()=>{if(i>0)go(list[i-1])};
@@ -610,7 +609,7 @@ const qo=document.getElementById('qo');Q.forEach(q=>{const b=document.createElem
 
 
 /* ---------- the coffin platform from above: parts, band, warriors ---------- */
-const BED=['p13','p14','p18','p15'];
+const BED=['p12','p13','p14','p18','p15','p153'];
 /* drawn in centimetres from the south edge (x) and the centre line (y, east is down) */
 const IN={
 parts:{n:'His resting place',o:{t:'The heart of the tomb',z:'棺床',i:'room',p:'Wang Jian’s coffin lay on this stone bed. He started out as a poor soldier, took over Sichuan when the Tang dynasty fell apart, and died as emperor of Shu in 918.',w:'Everything else in the tomb is arranged around this spot. It was dug up in 1942 and 1943, the first proper scientific dig of an emperor’s tomb in China, so it shows us how a ruler of this time was really buried.'},
@@ -714,15 +713,20 @@ function insTab(k){insG=k;const D=IN[k];insEl.dataset.g=k;insEl.querySelectorAll
  insEl.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>insPick(+b.dataset.i,b.closest('.i-ix')));insPick(-1)}
 function insPick(i,far){insK=i;const D=IN[insG],d=i<0?D.o:D.l[i],e=insEl.querySelector('.i-det'),n=D.l.length;insEl.querySelectorAll('[data-i]').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
  const lit=insG==='parts'?(i<0?null:LIT.parts[i]):insG==='guard'?['guard']:['band'];insEl.querySelectorAll('[data-g]:not(section)').forEach(g=>g.classList.toggle('dim',!!lit&&!lit.includes(g.dataset.g)));
- e.innerHTML=(d.i?`<figure class="f-${d.i}" style="background-image:url(${inS(d.i)})"><img ${inSrc(d.i)} alt="${esc(d.t)}" decoding="async" onload="this.classList.add('ok')"></figure><p class="cr">${d.n?esc(d.n)+' ':''}${credit(d.i)}</p>`:'')+`<h3>${i<0?'':`<i>${i+1}</i>`}${esc(d.t)} <span lang="zh">${esc(d.z)}</span></h3><p>${esc(d.p)}</p>${d.w?`<h4>${i<0?'Why it matters':'Why it is here'}</h4><p>${esc(d.w)}</p>`:''}`+(n?`<div class="i-nav"><button class="pv" ${i<0?'disabled':''}>Back</button><button class="nx">${i<0?'Start with 1':i>=n-1?'Overview':'Next'}</button></div>`:'');
+ e.innerHTML=(d.i?`<figure class="f-${d.i}" style="background-image:url(${inS(d.i)}),url(ph/in/s/${d.i}.webp?v=3)"><img ${inSrc(d.i)} alt="${esc(d.t)}" decoding="async" onload="this.classList.add('ok')"></figure><p class="cr">${d.n?esc(d.n)+' ':''}${credit(d.i)}</p>`:'')+`<h3>${i<0?'':`<i>${i+1}</i>`}${esc(d.t)} <span lang="zh">${esc(d.z)}</span></h3><p>${esc(d.p)}</p>${d.w?`<h4>${i<0?'Why it matters':'Why it is here'}</h4><p>${esc(d.w)}</p>`:''}`+(n?`<div class="i-nav"><button class="pv" ${i<0?'disabled':''}>Back</button><button class="nx">${i<0?'Start with 1':i>=n-1?'Overview':'Next'}</button></div>`:'');
  if(n){e.querySelector('.pv').onclick=()=>{insPick(i-1);focusNav('.pv')};e.querySelector('.nx').onclick=()=>{insPick(i>=n-1?-1:i+1);focusNav('.nx')}}
  e.classList.remove('enter');void e.offsetWidth;e.classList.add('enter');if(far&&innerWidth<=1000)insEl.scrollTo({top:Math.max(0,insEl.querySelector('.i-plan').offsetTop-60),behavior:RM?'auto':'smooth'});
+ {const m=e.querySelector('figure img');if(m)setTimeout(()=>{if(m.isConnected&&!m.naturalWidth&&m.dataset.l){m.src=m.dataset.l;m.dataset.l=''}},4000)}   /* a server that hangs is given four seconds, then ours answers */
  const x=D.l[i+1];if(x&&x.i)new Image().src=net.at()+'ph/in/'+x.i+'.webp?v=3'}
 function focusNav(c){const b=insEl.querySelector(c);(b&&!b.disabled?b:insEl.querySelector('.nx')).focus({preventScroll:true})}
 function openIns(k){if(!insEl)insBuild();insFrom=document.activeElement;if(auto)setAuto(false);insTab(typeof k==='string'?k:'parts');insEl.scrollTop=0;void insEl.offsetWidth;insEl.classList.add('on');modal(insEl,true);$('insX').focus({preventScroll:true})}
 function closeIns(){if(!insEl||!insEl.classList.contains('on'))return;insEl.classList.remove('on');modal(insEl,false);dirty=true;wakeUp();if(insFrom&&insFrom.isConnected)insFrom.focus({preventScroll:true});insFrom=null}
 addEventListener('keydown',e=>{if(!insEl||!insEl.classList.contains('on'))return;const n=IN[insG].l.length;if(e.key==='Escape')closeIns();else if(n&&e.key==='ArrowRight')insPick(insK>=n-1?-1:insK+1);else if(n&&e.key==='ArrowLeft')insPick(insK<0?n-1:insK-1);else{e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation()},true);
-$('bed').onclick=()=>openIns();let inPre=false;function insReady(){if(!inPre){inPre=true;setTimeout(inAll,900)}}
+$('bIns').onclick=()=>openIns();
+/* three pictures at every stop around the platform: the way in */
+$('bed').innerHTML=[['parts','room','His coffin'],['band','m5','His band'],['guard','g7','His guardians']].map(c=>`<button data-k="${c[0]}"><img src="${inS(c[1])}" data-l="ph/in/s/${c[1]}.webp?v=3" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"><span>${c[2]}</span></button>`).join('');
+$('bed').querySelectorAll('button').forEach(b=>b.onclick=()=>openIns(b.dataset.k));
+let inPre=false;function insReady(){if(!inPre){inPre=true;setTimeout(inAll,900)}}
 /* ---------- camera ---------- */
 let pmx=1,pmy=1,p8=0,p9=0,cyw=1,syw=0,crp=1,srp=0,cardS=0,cardV=0;
 function setCam(){const SH=30,sp=Math.max(-SH,Math.min(SH,pitch)),rp=(pitch-sp)*D2R;pmy=1/Math.tan(fov*jz/2*D2R);pmx=pmy*H/W;p8=-cardS;p9=pmy*Math.tan(sp*D2R)-cardV;cyw=Math.cos(yaw*D2R);syw=Math.sin(yaw*D2R);crp=Math.cos(rp);srp=Math.sin(rp)}
