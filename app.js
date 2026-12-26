@@ -228,7 +228,7 @@ float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)
 float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 grade(vec3 col,float r2,vec2 q){float l=lm(col);
  vec3 o=pow(col,vec3(.95));o=mix(o,o*o*(3.-2.*o),.24);o=mix(vec3(lm(o)),o,1.12);o*=1.-.07*smoothstep(.3,1.2,r2);
- vec3 u=pow(col,vec3(1.24));float lamp=exp(-r2*1.3);u*=mix(vec3(.84),vec3(1.02),lamp);u=mix(vec3(lm(u)),u,1.1);
+ vec3 u=pow(col,vec3(.88));float lamp=exp(-r2*1.3);u*=mix(vec3(.93),vec3(1.05),lamp);u=mix(vec3(lm(u)),u,1.02)*vec3(1.015,.985,1.07);
  vec3 c=mix(o,u,ind);
  return c;}
 void main(){vec2 vU=gl_FragCoord.xy/res;float n=hash(gl_FragCoord.xy);vec3 col;float asp=res.x/res.y;
@@ -461,6 +461,7 @@ function setPlace(){const s=S[cur],list=MAIN.includes(cur)?MAIN:RING,i=list.inde
  const L=$('plL');L.textContent='';const add=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;L.appendChild(b)};
  if(s.how)add('How the arches hold up the hill',openHow);if(s.ring)add('Walk the garden path round the mound',()=>go('p192','jump'));if(s.ringStop)add(cur==='p29'?'Rejoin the walk to the tomb':'Back to the walk to the tomb',()=>go(cur==='p29'?'p05':'p06','jump'));L.style.display=L.children.length?'':'none';
  $('bed').hidden=!BED.includes(cur);if(BED.includes(cur)){insReady();add('Wang Jian’s coffin from above',()=>openIns());add('Meet the 24 musicians and dancers',()=>openIns('band'));add('Meet the twelve guardians',()=>openIns('guard'));L.style.display=''}
+ {const c=$('plC');if(c){const y=['p11','p12','p13','p14','p18'].includes(cur),t=['p10','p15','p153'].includes(cur);c.style.display=y||t?'':'none';c.innerHTML=(y?'The tomb was too dark for the 360 camera, so the walls here are rebuilt from a sharp <a href="https://commons.wikimedia.org/wiki/File:20250512_Middle_room_of_the_Yong_Ling.jpg" target="_blank" rel="noopener">photograph by Yumeto</a> (CC BY-SA 4.0, changed). This view is shared under the same licence. ':'')+(y||t?'Where no photo shows a wall, its stonework is borrowed from the walls nearby'+(t?', using a photograph by Yumeto (CC BY-SA 4.0, changed). This view is shared under the same licence':'')+'.':'')}}
  const end=i>=list.length-1,nx=end?(list===MAIN?'p192':'p05'):list[i+1];nxGo=()=>go(nx,end?'jump':undefined);
  $('nxS').textContent=end?'After this':'Next';$('nxT').textContent=end?(list===MAIN?'Garden path':'Rejoin the walk'):S[nx].en;$('bNext').setAttribute('aria-label','Next stop: '+$('nxT').textContent);
  const bp=$('bPrev');bp.disabled=i<=0;bp.setAttribute('aria-label',i>0?'Back to '+S[list[i-1]].en:'Back');bp.onclick=()=>{if(i>0)go(list[i-1])};
