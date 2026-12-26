@@ -431,6 +431,7 @@ function thumb(el,id,from){const b=st(id).md.b||st(id).lo.b||null,u=arriveU(id,f
 function thumbsIn(id){const e=$('mpI');if(e._w&&e._w[0]===id)thumb(e,...e._w)}
 const TU={};function thumbURL(id,b){if(!TU[id]||TU[id].b!==b){if(TU[id])URL.revokeObjectURL(TU[id].u);TU[id]={b,u:URL.createObjectURL(b)}}return TU[id].u}
 let nxGo=null;
+if(!$('bed')){const b=document.createElement('button');b.id='bed';b.hidden=true;b.textContent='Inspect Coffin Platform (Bird’s-Eye View)';$('more').before(b)}   /* a page saved before this button existed */
 function setPlace(){const s=S[cur],list=MAIN.includes(cur)?MAIN:RING,i=list.indexOf(cur);
  for(const p of['c','d']){$(p+'T').textContent=s.en;$(p+'Zh').textContent=s.zh}$('plP').textContent=s.p;$('plA').innerHTML='<b>Picture it.</b> '+esc(s.a);
  const ks=(s.hot||[]).filter(h=>h.ph).map(h=>h.ph).sort((a,b)=>FIG.indexOf(a)-FIG.indexOf(b)),ph=$('plPh');ph.innerHTML=ks.map(k=>`<button data-k="${k}" aria-label="${figNo(k)}, ${esc(PH[k][1])}"><img src="${net.at()}ph/s/${k}.webp?v=12" data-l="ph/s/${k}.webp?v=12" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"><span>${figNo(k)}<b>${esc(PH[k][1])}</b></span></button>`).join('');ph.style.display=ks.length?'':'none';ph.querySelectorAll('button').forEach(b=>b.onclick=()=>openCU(b.dataset.k));
