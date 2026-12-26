@@ -196,7 +196,8 @@ const GFS=PANO.slice(0,PANO.indexOf('void main'))+'in vec3 vp;uniform float al;v
 const GW=192,GH=96,WP={"p02>p03":[4.02,4.02],"p03>p04":[9.05,9.05],"p04>p05":[5.75,5.75],"p05>p06":[10.39,10.39],"p06>p07":[2.6,2.6],"p07>p08":[12.0,12.0],"p08>p09":[1.8,1.8],"p09>p10":[11.05,11.05],"p10>p11":[5.68,5.68],"p11>p12":[4.39,4.39],"p12>p13":[1.8,1.8],"p13>p14":[2.42,2.42],"p13>p18":[1.8,1.8],"p14>p15":[1.8,1.8],"p15>p153":[2.15,2.15]};let wBin=null,wIx=null,wN=0,wNew=true;const wM={};
 function walkIn(u8){const n=GW*GH,k=Object.keys(WP);wBin={};let o=0;for(const id of k){wBin[id]=[u8.subarray(o,o+n*10),u8.subarray(o+n*10,o+n*20)];o+=n*20}}
 /* unpack one photo's motion the first time it is needed; a pair is ready before you can ask for it */
-function wMesh(a,b){const f=a+'>'+b,k=WP[f]?f:b+'>'+a;if(!wBin||!wBin[k]||ctxLost)return null;if(wM[f])return wM[f];const u=wBin[k][k===f?0:1],n=GW*GH,C=[];
+const SIDE=new Set(['p13>p14','p14>p13','p13>p18','p18>p13']);   /* stepping round the platform: the measured path bends the walls, the plain room shape does not */
+function wMesh(a,b){const f=a+'>'+b;if(SIDE.has(f))return null;const k=WP[f]?f:b+'>'+a;if(!wBin||!wBin[k]||ctxLost)return null;if(wM[f])return wM[f];const u=wBin[k][k===f?0:1],n=GW*GH,C=[];
  for(let c=0;c<5;c++){const q=new Int32Array(n),o=c*n*2;for(let j=0,i=0;j<GH;j++)for(let x=0;x<GW;x++,i++){const v=u[o+i]|u[o+n+i]<<8;q[i]=(v>>>1^-(v&1))+(x?q[i-1]:0)+(j?q[i-GW]:0)-(x&&j?q[i-GW-1]:0)}C.push(q)}
  const A=new Float32Array((GW+1)*(GH+2)*6);let z=0;for(let j=-1;j<=GH;j++)for(let i=0;i<=GW;i++){const m=Math.max(0,Math.min(GH-1,j))*GW+i%GW,l=(i+.5)/GW*2*Math.PI-Math.PI,la=(.5-(Math.max(0,Math.min(GH-1,j))+.5)/GH)*Math.PI,lp=j<0?Math.PI/2:j>=GH?-Math.PI/2:la,c=Math.cos(la);
   const d=[c*Math.sin(l),Math.sin(la),c*Math.cos(l)],e=Math.exp(C[3][m]*.022),g=Math.exp(C[4][m]*.022),F=[0,1,2].map(q=>d[q]+C[q][m]*.0014),h=Math.hypot(...F),cp=Math.cos(lp),D=[cp*Math.sin(l),Math.sin(lp),cp*Math.cos(l)];
@@ -216,11 +217,11 @@ float hash(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715)
 float lm(vec3 c){return dot(c,vec3(.3,.59,.11));}
 vec3 grade(vec3 col,float r2,vec2 q){float l=lm(col);
  vec3 o=pow(col,vec3(.95));o=mix(o,o*o*(3.-2.*o),.24);o=mix(vec3(lm(o)),o,1.12);o*=1.-.07*smoothstep(.3,1.2,r2);
- vec3 u=pow(col,vec3(.93));float lamp=exp(-r2*1.3);u*=mix(vec3(.95),vec3(1.04),lamp);
+ vec3 u=pow(col,vec3(1.24));float lamp=exp(-r2*1.3);u*=mix(vec3(.84),vec3(1.02),lamp);u=mix(vec3(lm(u)),u,1.1);
  vec3 c=mix(o,u,ind);
  return c;}
 void main(){vec2 vU=gl_FragCoord.xy/res;float n=hash(gl_FragCoord.xy);vec3 col;float asp=res.x/res.y;
- if(mb>.004){vec2 d=vU-ctr;col=vec3(0.);for(int i=0;i<6;i++)col+=s(ctr+d*(1.-mb*.05*(float(i)+n)/6.));col/=6.;}
+ if(mb>.004){vec2 d=vU-ctr;col=vec3(0.);for(int i=0;i<26;i++)col+=s(ctr+d*(1.-mb*.105*((float(i)+.5+(n-.5)*.7)/26.-.5)));col/=26.;}
  else if(k>.01){vec2 o=tpx*off;vec3 c=s(vU),a=s(vU-vec2(o.x,0.)),b=s(vU-vec2(0.,o.y)),d=s(vU+vec2(o.x,0.)),e=s(vU+vec2(0.,o.y));vec3 mn=min(min(min(a,b),min(d,e)),c),mx=max(max(max(a,b),max(d,e)),c);
   vec3 w=sqrt(clamp(min(mn,1.-mx)/max(mx,1e-4),0.,1.))*(-.15*k);col=clamp((a*w+b*w+d*w+e*w+c)/(1.+4.*w),0.,1.);}
  else col=s(vU);
@@ -275,6 +276,8 @@ function gazeOf(id){if(id===cur&&!tgt)return[uAt(yaw,aCur),.5-pitch/180];if(gaze
 const hfov=()=>2*Math.atan(Math.tan(fov/2*D2R)*W/H)/D2R;
 const has=(id,k)=>slotOf(id,k).s>=2;
 function good(id){const q=st(id);if(!q.pl)return false;if(q.md.s===4)return true;const[u,v]=gazeOf(id);const a=tilesBy(u,v,hfov(),fov).filter(x=>x.v).slice(0,6);return a.every(x=>q.t[x.k].s===4)}
+/* everything you will see on arriving is laid out at full sharpness */
+function crispAt(id,u){const q=st(id);if(!isFull(id)||!q.pl.has)return false;const V=tilesBy(u,.52,hfov(),fov).filter(x=>x.v&&x.d<Math.max(hfov(),fov)/2+8).map(x=>x.k);return V.every(k=>q.t[k].on)&&!jobs.some(j=>j.q===q&&!j.wait&&V.includes(j.k))}
 function sharpNow(){if(!cur)return false;const[u,v]=gazeOf(cur);return tilesBy(u,v,hfov(),fov).filter(x=>x.v&&x.d<Math.max(hfov(),fov)/2+8).every(x=>st(cur).t[x.k].on)}
 function want(){const f=tgt||cur||first,L=[],seen=new Set(),add=(id,k,t,foc)=>{if(!id||!S[id]||seen.has(id+k))return;seen.add(id+k);L.push({id,k,key:id+'/'+k,tex:!!t,f:!!foc})};
  const[u,v]=gazeOf(f),A=tilesBy(u,v,hfov(),fov),vis=A.filter(x=>x.v),nx=nextOf(f),ln=[...new Set([nx,...Object.keys(S[f].links)].filter(Boolean))],fast=kbps>8000;
@@ -314,15 +317,15 @@ async function bitmap(b){if(b instanceof Image){if(b.decode)await b.decode().cat
  const u=URL.createObjectURL(b),i=new Image();i.src=u;try{await(i.decode?i.decode():new Promise((y,n)=>{i.onload=y;i.onerror=n}))}finally{setTimeout(()=>URL.revokeObjectURL(u),3000)}return i}
 function decode(w,s){s.s=3;decoding++;bitmap(s.b).then(b=>{ups.push({w,s,b})},()=>{if(/avif/.test(net.ext||''))net.ext='.webp';s.b=null;s.s=0;s.n++;s.r=performance.now()+800*Math.pow(2,s.n)}).then(()=>{decoding--;if(!ups.length)pump();wakeUp()})}
 /* lay finished pieces on the plate: a couple per frame, each one fading in over what is already there */
-function layPieces(now){let n=0;while(ups.length&&n<(moving?1:3)){const{w,s,b}=ups.shift(),q=st(w.id);n++;const pl=q.pl;if(!pl||(typeof w.k==='number'&&pl.w<TW)){s.s=2;if(b.close)b.close();continue}
+function layPieces(now){let n=0;while(ups.length&&n<(moving&&mixv>.01?1:moving?2:3)){const{w,s,b}=ups.shift(),q=st(w.id);n++;const pl=q.pl;if(!pl||(typeof w.k==='number'&&pl.w<TW)){s.s=2;if(b.close)b.close();continue}
   const bw=b.width||b.naturalWidth,bh=b.height||b.naturalHeight,t=mkTex(bw,bh,1,typeof w.k!=="number");gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,b);if(b.close)b.close();
-  const shown=(pl===pA||pl===pB)&&pl.has;jobs.push({pl,q,t,id:w.id,k:w.k,t0:now,d:typeof w.k==='number'?620:shown?520:0,kp:0,wait:typeof w.k==='number'});s.s=4;if(cur===w.id&&typeof w.k==='number'&&!loadLog.first)loadLog.first=now}
+  const shown=(pl===pA||pl===pB&&mixv>.01)&&pl.has;jobs.push({pl,q,t,id:w.id,k:w.k,t0:now,d:typeof w.k==='number'?620:shown?520:0,kp:0,wait:typeof w.k==='number'});s.s=4;if(cur===w.id&&typeof w.k==='number'&&!loadLog.first)loadLog.first=now}
  if(n&&!ups.length)pumpSoon();
  /* never a sharp square inside a soft view: tiles in sight wait for each other, then the whole view resolves at once */
- if(jobs.some(j=>j.wait)){for(const id of new Set(jobs.filter(j=>j.wait).map(j=>j.id))){const q=st(id),m=jobs.filter(j=>j.wait&&j.q===q),seenNow=q.pl===pA||q.pl===pB;const[gu,gv]=gazeOf(id),V=new Set(tilesBy(gu,gv,hfov(),fov).filter(x=>x.v).map(x=>x.k)),all=[...V].every(k=>q.t[k].s===4||q.t[k].n>2);for(const j of m)if(all||!V.has(j.k)){j.wait=false;j.t0=now;if(!V.has(j.k)||!seenNow)j.d=0}}}
+ if(jobs.some(j=>j.wait)){for(const id of new Set(jobs.filter(j=>j.wait).map(j=>j.id))){const q=st(id),m=jobs.filter(j=>j.wait&&j.q===q),seenNow=q.pl===pA||q.pl===pB&&mixv>.01;const[gu,gv]=gazeOf(id),V=new Set(tilesBy(gu,gv,hfov(),fov).filter(x=>x.v).map(x=>x.k)),all=[...V].every(k=>q.t[k].s===4||q.t[k].n>2);for(const j of m)if(all||!V.has(j.k)){j.wait=false;j.t0=now;if(!V.has(j.k)||!seenNow)j.d=0}}}
  /* a sharp tile never goes down before the soft picture under it: its feathered rim needs something to melt into */
  for(const j of jobs)if(typeof j.k==='number'&&!j.wait&&!j.rel&&based(j.q)){j.rel=1;j.q.t[j.k].on=1;j.fresh=1}
- for(const j of jobs.slice())if(j.fresh){j.fresh=0;j.fe=rim(j.q,j.k);for(const n of around(j.k)){const e=j.q.ed&&j.q.ed.get(n);if(e){j.q.ed.delete(n);jobs.push({pl:j.pl,q:j.q,t:e,k:n,t0:now,d:480,kp:0,rel:1,fe:rim(j.q,n)})}}}
+ for(const j of jobs.slice())if(j.fresh){j.fresh=0;j.fe=rim(j.q,j.k);for(const n of around(j.k)){const e=j.q.ed&&j.q.ed.get(n);if(e){j.q.ed.delete(n);jobs.push({pl:j.pl,q:j.q,t:e,k:n,t0:now,d:j.pl===pA||j.pl===pB&&mixv>.01?480:0,kp:0,rel:1,fe:rim(j.q,n)})}}}
  if(jobs.some(j=>!j.wait&&(j.rel||typeof j.k!=='number'))){const u=use(P.blit);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
   for(let i=0;i<jobs.length;i++){const j=jobs[i];if(!j.pl.dead&&typeof j.k==='number'&&!j.rel)continue;if(j.pl.dead){gl.deleteTexture(j.t);jobs.splice(i--,1);continue}
    const e=j.d?smooth(clamp01((now-j.t0)/j.d)):1,a=e>=1?1:(e-j.kp)/(1-j.kp);j.kp=e;const pl=j.pl,sx=pl.w/TW;target(pl);tex(0,j.t,u.t);gl.uniform1f(u.al,a);gl.uniform4fv(u.fe,j.fe||[0,0,0,0]);
@@ -344,7 +347,7 @@ function growPlate(id,half){const q=st(id),o=q.pl;if(o&&(half||o.w===TW))return;
 function dropPlate(id){const q=T[id];if(q.ed){q.ed.forEach(t=>gl.deleteTexture(t));q.ed=null}q.pl.dead=1;rmRT(q.pl);q.pl=null;q.base=0;for(const s of[q.lo,q.md,...q.t]){s.on=0;if(s.s===4)s.s=s.b?2:0}}
 const isFull=id=>!!(T[id]&&T[id].pl&&T[id].pl.w===TW);
 /* while you stand still: lay out the next stop at full size, sharp tiles and all, so stepping into it costs nothing */
-let aheadAt=0;function ahead(now){if(small||!HD||busy||moving||introOn||tgt||now-aheadAt<400)return;aheadAt=now;const n=nextOf(cur);if(n&&isFull(n)){const p=T[n].pl;if(!p.mip&&p.has&&!jobs.length&&now-(p.at||0)>400)mip(p);return}if(!n||isFull(n)||!T[n]||!T[n].pl||!T[n].pl.has||jobs.some(j=>!j.wait)||!sharpNow())return;growPlate(n);pump()}
+let aheadAt=0;function ahead(now){if(small&&!introOn||!HD||busy||moving||introOn&&!opened||tgt||now-aheadAt<(introOn?150:400))return;aheadAt=now;const n=nextOf(cur);if(n&&isFull(n)){const p=T[n].pl;if(!p.mip&&p.has&&!jobs.length&&now-(p.at||0)>400)mip(p);return}if(!n||isFull(n)||!T[n]||!T[n].pl||!T[n].pl.has||jobs.some(j=>!j.wait)||!sharpNow())return;growPlate(n);pump()}
 function mip(p){if(!p||p.mip||!p.has||p.dead)return;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,p.t);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAX_LEVEL,p.lv-1);gl.generateMipmap(gl.TEXTURE_2D);p.mip=1;p.mt=performance.now();dirty=true}
 function mips(now){for(const p of[pA,pB])if(p&&!p.mip&&p.has&&now-(p.at||0)>220)mip(p)}
 /* on the move: the photo ahead is smoothed for distance too, or its fine lines would shimmer */
@@ -386,7 +389,7 @@ function go(id,how2){if(!cur||!S[id]||introOn)return;if(busy){if(id!==tgt)queued
  const gA=walk&&!RM?wMesh(prev,id):null,gB=gA&&wMesh(id,prev),gD=gB?(WP[prev+'>'+id]?WP[prev+'>'+id][0]:WP[id+'>'+prev][1]):0,wk=walk&&!gB&&WK[prev+'>'+id]||null;let ps,aB;if(walk){ps=yawOf(from.links[id],aCur);aB=(au-.75)*360-ps-(wk?wk[4]:0)}else{ps=yaw;aB=(au-.75)*360-yaw}
  const dy=walk?adiff(yaw,ps):0,t0=performance.now(),v0=carry;carry=0;const sy={p:0,v:turnV},sp={p:pitch,v:0};turnV=0;const y0=yaw,om=(7.2-2.4*Math.min(1,Math.abs(dy)/120))/1000;let last=t0;look[0]=look[1]=0;vy=vp=0;growPlate(id);pump();
  animate(now=>{const ms=now-t0,dt=Math.min(50,Math.max(0,now-last));last=now;if(walk)spring(sy,dy,om,dt);yaw=y0+sy.p+look[0];pitch=sp.p+look[1];clampP();const pl=st(id).pl;
-  if((good(id)&&!jobs.some(j=>j.pl===pl&&!j.d))||(pl&&pl.has&&ms>240)){document.body.classList.remove('waiting');start(now);return false}
+  if(pl&&(walk&&!RM||crispAt(id,au)||(pl.has&&ms>2600&&good(id)))){document.body.classList.remove('waiting');start(now);return false}
   if(ms>500)document.body.classList.add('waiting');progress();
   if(ms>20000||(ms>3000&&st(id).lo.n>1&&st(id).md.n>1)){busy=false;tgt=null;gaze=null;queued=null;document.body.classList.remove('waiting','leaving');hotsEl.style.pointerEvents='';arrowGoal=1;hotEls.forEach(o=>o.el.classList.add('in'));markNext(null);dirty=true;if(auto)setAuto(false);
    note('That view did not load. Check your connection, then try again.');const q=st(id);for(const s of[q.lo,q.md,...q.t]){s.n=0;s.r=0}pump();return false}});
@@ -396,14 +399,18 @@ function go(id,how2){if(!cur||!S[id]||introOn)return;if(busy){if(id!==tgt)queued
   if(walk&&!df&&to.face!==undefined){const d=adiff(ps,yawOf(to.face,aB));if(Math.abs(d)>12&&Math.abs(d)<150)df=d}
   const T1=RM?450:walk?(gB?1150+Math.min(850,gD*110):exact?Math.min(2400,1250+WA*150):1650)+Math.min(420,Math.max(0,Math.abs(dy)-25)*4)+Math.min(450,Math.abs(df)*3):1250,i0=ind,i1=inside(id)?1:0,cross=i0!==i1?(i1?.3:-.12):0;
   /* metres per ms carried over from the step before */
-  let P=plan(0,WA?Math.min(v0/WA,2.2/T1):0,0,T1-(v0?250:0),t1),chain=null;const hold=Math.min(.22,Math.max(0,Math.abs(dy)-30)/400);
-  animate(now=>{const dt=Math.min(50,Math.max(0,now-last));last=now;let q=along(P,now);
+  let vt=t1,rate=1,lost=false;const crisp=()=>crispAt(id,au);let P=plan(0,WA?Math.min(v0/WA,2.2/T1):0,0,T1-(v0?250:0),t1),chain=null;const hold=Math.min(.22,Math.max(0,Math.abs(dy)-30)/400);
+  animate(now=>{const dt=Math.min(50,Math.max(0,now-last));last=now;
+   /* you set off at once. The next photo is only ever shown sharp: until it is, the walk gently slows before the change-over */
+   if(walk&&!RM){const s0=along(P,vt).s,late=now-t1;let g=1;if(s0<.44&&s0>.16&&!crisp()){if(late>15000&&!good(id))lost=true;if(!(late>7000&&good(id)))g=Math.max(0,(.425-s0)/.265)}if(lost)g=-1;rate+=(g-rate)*Math.min(1,dt/(g<rate?90:160));if(s0>.425&&s0<.44&&rate<.02&&!lost)rate=0;vt=Math.max(t1,vt+dt*rate);document.body.classList.toggle('waiting',rate<.35&&late>900)}else vt=now;
+   if(lost&&vt<=t1){moving=false;walkOn=false;mA=mB=null;mb=soft=mixv=0;camP=[0,0,0];pB=null;busy=false;tgt=null;gaze=null;queued=null;document.body.classList.remove('waiting','leaving');hotsEl.style.pointerEvents='';arrowGoal=1;hotEls.forEach(o=>o.el.classList.add('in'));markNext(null);dirty=true;if(auto)setAuto(false);note('That view did not load. Check your connection, then try again.');for(const x of[st(id).lo,st(id).md,...st(id).t]){x.n=0;x.r=0}pump();return false}
+   let q=along(P,vt);
    /* the next step is already asked for and ready: keep walking instead of stopping */
-   if(real&&queued&&queued!==chain&&q.x<.8&&to.links[queued]!==undefined){const p2=st(queued).pl;if(p2&&p2.has&&good(queued)&&Math.abs(adiff(ps,yawOf(to.links[queued],aB)))<70){chain=queued;const left=Math.max(420,(P.T-(now-P.t0))*.8);P=plan(q.s,q.v,Math.min(.0016*1.6/WB,1.3*(1-q.s)/left+.0002),left,now);q=along(P,now)}}
+   if(real&&queued&&queued!==chain&&q.x<.8&&to.links[queued]!==undefined){const p2=st(queued).pl;if(p2&&p2.has&&good(queued)&&Math.abs(adiff(ps,yawOf(to.links[queued],aB)))<70){chain=queued;const left=Math.max(420,(P.T-(vt-P.t0))*.8);P=plan(q.s,q.v,Math.min(.0016*1.6/WB,1.3*(1-q.s)/left+.0002),left,vt);q=along(P,vt)}}
    const t=q.x,s=clamp01(walk?q.s:ease(t));
    if(walk)spring(sy,dy+df*smooth(clamp01((s-.45)/.45)),om,dt);spring(sp,-3,.0042,dt);yaw=y0+sy.p+look[0];pitch=sp.p+look[1];clampP();
    const sa=s,sb=s-1;camP=[ux*WA*sa,0,uz*WA*sa];camQ=[ux*WB*sb,0,uz*WB*sb];cBp=[camP[0]-camQ[0],0,camP[2]-camQ[2]];
-   mS=s;mb=real?(gB?.62:.8)*Math.pow(Math.sin(Math.PI*s),2)*Math.min(1,q.v*T1/1.6):0;const m=walk?(gB?smooth(clamp01((s-.26)/.46)):depT?smoothW(clamp01((s-.16)/.68)):exact?smooth(clamp01((s-.24)/.52)):smooth(clamp01((s-.33)/.34))):smooth(clamp01((t-.2)/.6));mixv=m;ind=i0+(i1-i0)*m;dim=(walk?0:.42*Math.pow(Math.sin(Math.PI*t),2))+cross*smooth(clamp01(s*1.6));soft=real?Math.min(1,Math.min(now-t1,Math.max(0,P.t0+P.T-now))/260):0;if(chain||v0)soft=chain&&t>.5?1:v0&&now-t1<260?1:soft;
+   mS=s;mb=real?Math.pow(Math.min(1,Math.max(0,q.v*rate*T1/1.75-.12)),1.6):0;const m=walk?smooth(clamp01((s-.44)/.12)):smooth(clamp01((t-.2)/.6));mixv=m;ind=i0+(i1-i0)*m;dim=(walk?0:.42*Math.pow(Math.sin(Math.PI*t),2))+cross*smooth(clamp01(s*1.6));soft=real?Math.min(1,Math.min(now-t1,Math.max(0,P.t0+P.T-vt))/260):0;if(chain||v0)soft=chain&&t>.5?1:v0&&now-t1<260?1:soft;
    if(!walk&&!RM)jz=1-.05*Math.sin(Math.PI*t);
    if(t<1)return;jz=1;mb=0;moving=false;walkOn=false;mA=mB=null;busy=false;const go2=queued;queued=null;if(go2&&go2===chain){carry=P.v1*WB;turnV=sy.v}else{soft=0;vy=sy.v*16.667;if(Math.abs(vy)<.004)vy=0}arrive(id,aB);ind=i1;document.body.classList.remove('leaving');hotsEl.style.pointerEvents='';
    if(cross){const s=performance.now();animate(n=>{const k=clamp01((n-s)/1900);dim=cross*(1-smooth(k));if(k>=1){dim=0;return false}})}else dim=0;
@@ -704,7 +711,7 @@ function govern(ms){if(ms>220)return;const lim=Math.max(22,(base||16.7)*1.45+3);
 function wakeUp(){}
 document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(raf);if(!document.hidden){lastT=0;dirty=true;raf=requestAnimationFrame(frame)}});
 function frame(now){raf=requestAnimationFrame(frame);const ms=lastT?now-lastT:16.7;lastT=now;if(!ctxLost)step(now,ms)}
-let rested=true;
+let rested=true,entering=0;
 function step(now,ms){const dt=Math.min(4,ms/16.667);if(needSize)resize();
  for(const f of anims)if(f(now)===false)anims.delete(f);
  /* the camera has a little mass: it eases after your hand, then coasts */
@@ -716,7 +723,7 @@ function step(now,ms){const dt=Math.min(4,ms/16.667);if(needSize)resize();
  {const g=W<=700&&(drawer.classList.contains('on')||mapP.classList.contains('on'))?0:arrowGoal;if(arrowsOn!==g){arrowsOn+=(g-arrowsOn)*Math.min(1,.14*dt);if(Math.abs(arrowsOn-g)<.01)arrowsOn=g;dirty=true}}
  for(const a of arrows){const g=a===lit?1.14:1;if(a.z!==g){a.z+=(g-a.z)*Math.min(1,.22*dt);if(Math.abs(a.z-g)<.004)a.z=g;dirty=true}}
  const act=(pts.size>0&&drag>0)||gl2||moving||rx||ry||anims.size>0;if(act){if(!rested)govern(ms);lastAct=now;rested=false}else{rested=true;if(ms>4&&ms<60&&!jobs.length){idleN.push(ms);if(idleN.length>24){idleN.sort((a,b)=>a-b);base=idleN[12];idleN=[]}}}
- layPieces(now);const still=now-lastAct>140;if(still&&wNew&&wBin&&cur&&!busy){let k=0;for(const n in S[cur].links)for(const[a,b]of[[cur,n],[n,cur]])if(!wM[a+'>'+b]&&wBin&&(WP[a+'>'+b]||WP[b+'>'+a])&&!k){k=1;wMesh(a,b)}if(!k)wNew=false}if(still)mips(now);else if(moving)mipsMoving(now);if(now-lastAct>700&&now-focusAt>1500)ahead(now);
+ layPieces(now);const still=now-lastAct>140;if(still&&wNew&&wBin&&cur&&!busy){let k=0;for(const n in S[cur].links)for(const[a,b]of[[cur,n],[n,cur]])if(!wM[a+'>'+b]&&!SIDE.has(a+'>'+b)&&wBin&&(WP[a+'>'+b]||WP[b+'>'+a])&&!k){k=1;wMesh(a,b)}if(!k)wNew=false}if(still)mips(now);else if(moving)mipsMoving(now);if((now-lastAct>700&&now-focusAt>1500)||(introOn&&opened)||entering>now)ahead(now);
  /* one hidden frame of walking while nobody is looking, so the first real step does not have to stop and prepare */
  if(warm&&still&&!busy&&!introOn&&depT&&pA&&pA.has&&!jobs.length){warm=0;setCam();const m=mixv;idA=idB=cur;const b=pB;pB=pA;rB=rA;mixv=.5;goD=[0,-1,1.2];walkDraw(rt.w,rt.h,1);soft=.5;walkDraw(rt.w,rt.h,1);soft=0;mixv=m;pB=b;dirty=true}
  if(cuEl.classList.contains('on')||(how.classList.contains('on')&&howFull))return;
@@ -759,7 +766,7 @@ function opening(){const f0=lastBase+7,t0=performance.now();animate(n=>{if(!intr
 const DIM=.0;function lightUp(){const t0=performance.now();animate(n=>{if(!introOn)return false;const k=clamp01((n-t0)/2600);dim=1-smooth(k)*(1-DIM);if(k>=1){dim=DIM;return false}})}
 setTimeout(()=>{body.classList.add('titled')},RM?0:900);
 function enter(){if(!introOn)return;const b=$('iGo');if(!opened||!cur){asked=true;b.classList.add('wait');b.firstElementChild.textContent='One moment';return}
- introOn=false;faces();body.classList.remove('intro');body.classList.add('entered');const el=$('intro');el.classList.add('gone');modal(el,false);el.inert=true;setTimeout(()=>el.remove(),2200);focusAt=performance.now();
+ introOn=false;entering=performance.now()+6000;faces();body.classList.remove('intro');body.classList.add('entered');const el=$('intro');el.classList.add('gone');modal(el,false);el.inert=true;setTimeout(()=>el.remove(),2200);focusAt=performance.now();
  const y0=yaw,p0=pitch,f0=fov,f1=baseFov(),d0=dim,t0=performance.now(),id=++fovId,T1=RM?1:3200;
  animate(n=>{const k=clamp01((n-t0)/T1),e=ease(k);dim=d0*(1-smooth(clamp01(k*1.4)));if(!pts.size&&!busy&&Math.abs(vy)<.01&&!rx){yaw=y0*(1-e);pitch=p0+(-3-p0)*e}if(id===fovId)fov=f0+(f1-f0)*e-Math.sin(Math.PI*e)*9;if(k>=1){dim=0;return false}});
  setTimeout(()=>{arrowGoal=1;hotEls.forEach(o=>o.el.classList.add('in'))},RM?0:1700);setTimeout(()=>body.classList.add('hinting'),4600);setTimeout(()=>hint(false),13000);rects();pump()}
