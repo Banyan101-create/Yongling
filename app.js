@@ -754,7 +754,7 @@ function step(now,ms){const dt=Math.min(4,ms/16.667);if(needSize)resize();
  if(hov&&!pts.size&&!moving){const h=hov;hov=null;hover(h[0],h[1])}
  /* on a phone the open caption or map takes the lower half, so the view is recentred in what is left */
  {const gV=!introOn&&W<=700?(mapP.classList.contains('on')?.62:drawer.classList.contains('on')?drawer.offsetHeight/H*.8:.1):introOn&&W<=700?.3:0;if(cardV!==gV){cardV+=(gV-cardV)*Math.min(1,.1*dt);if(Math.abs(gV-cardV)<.0006)cardV=gV}}
- {const g=W<=700&&(drawer.classList.contains('on')||mapP.classList.contains('on'))?0:arrowGoal;if(arrowsOn!==g){arrowsOn+=(g-arrowsOn)*Math.min(1,.14*dt);if(Math.abs(arrowsOn-g)<.01)arrowsOn=g;dirty=true}}
+ {const g=W<=700&&(drawer.classList.contains('on')||mapP.classList.contains('on'))?0:busy?0:arrowGoal;if(arrowsOn!==g){arrowsOn+=(g-arrowsOn)*Math.min(1,.14*dt);if(Math.abs(arrowsOn-g)<.01)arrowsOn=g;dirty=true}}
  for(const a of arrows){const g=a===lit?1.14:1;if(a.z!==g){a.z+=(g-a.z)*Math.min(1,.22*dt);if(Math.abs(a.z-g)<.004)a.z=g;dirty=true}}
  const act=(pts.size>0&&drag>0)||gl2||moving||rx||ry||anims.size>0;if(act){if(!rested)govern(ms);lastAct=now;rested=false}else{rested=true;if(ms>4&&ms<60&&!jobs.length){idleN.push(ms);if(idleN.length>24){idleN.sort((a,b)=>a-b);base=idleN[12];idleN=[]}}}
  layPieces(now);const still=now-lastAct>140;if(still&&wNew&&wBin&&cur&&!busy){let k=0;for(const n in S[cur].links)for(const[a,b]of[[cur,n],[n,cur]])if(!wM[a+'>'+b]&&!SIDE.has(a+'>'+b)&&wBin&&(WP[a+'>'+b]||WP[b+'>'+a])&&!k){k=1;wMesh(a,b)}if(!k)wNew=false}if(still)mips(now);else if(moving)mipsMoving(now);if((now-lastAct>700&&now-focusAt>1500)||(introOn&&opened)||entering>now)ahead(now);
