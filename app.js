@@ -698,9 +698,10 @@ function bedPlan(){let s='',rs=7;const R=()=>(rs=(rs*16807)%2147483647)/21474836
  return`<svg viewBox="${VB.join(' ')}" role="img" aria-label="Plan of the coffin platform from above, south on the left">${s}</svg>`}
 const LIT={parts:[['base'],['dragon'],['band'],['slab'],['steps'],['rings'],['coffin'],['belt'],['goods'],['beasts'],['vat'],['hooks']]};
 let insEl=null,insG='parts',insK=-1,insFrom=null;
-/* a small copy shows at once, the full photograph fades in over it */
-const inS=k=>net.at()+'ph/in/s/'+k+'.webp?v=3',inAll=()=>{for(const g in IN)for(const d of[IN[g].o,...IN[g].l])if(d.i&&d.i!==0)new Image().src=inS(d.i)};
-const inSrc=k=>`fetchpriority="high" src="${net.at()}ph/in/${k}.webp?v=3" data-l="ph/in/${k}.webp?v=3" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}"`;
+/* a small copy shows at once, the full photograph fades in over it; both are asked of every server and kept on this device */
+const PIC={},pic=(k,sm,hi)=>{const p='ph/in/'+(sm?'s/':'')+k+'.webp?v=3';return PIC[p]||(PIC[p]=net(p,null,hi).then(b=>URL.createObjectURL(b)).catch(()=>{delete PIC[p];return p}))};
+const keysOf=g=>[IN[g].o,...IN[g].l].map(d=>d.i).filter(Boolean),inAll=async()=>{for(const g in IN){const L=keysOf(g);for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(k=>pic(k,1)))}};
+let insAhead='';async function getAhead(g){if(insAhead===g)return;insAhead=g;await new Promise(r=>setTimeout(r,1500));for(const k of keysOf(g)){if(insAhead!==g||!insEl.classList.contains('on')){insAhead='';return}await pic(k)}}   /* while you read, the rest of the page comes in one by one */
 function insBuild(){insEl=document.createElement('section');insEl.className='ins';insEl.id='ins';insEl.setAttribute('role','dialog');insEl.setAttribute('aria-modal','true');insEl.setAttribute('aria-labelledby','insH');
  insEl.innerHTML=`<div class="i-in"><h2 id="insH">Wang Jian’s resting place</h2><div class="i-tabs" role="tablist">${Object.keys(IN).map(k=>`<button role="tab" data-k="${k}">${IN[k].n}</button>`).join('')}</div>
  <div class="i-plan"><div class="i-w">${bedPlan()}<div class="i-pins"></div></div><div class="i-dir"><span>South, the entrance</span><span>North, his statue</span></div></div>
@@ -710,23 +711,24 @@ function insBuild(){insEl=document.createElement('section');insEl.className='ins
 function insTab(k){insG=k;const D=IN[k];insEl.dataset.g=k;insEl.querySelectorAll('.i-tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===k));
  insEl.querySelector('.i-pins').innerHTML=D.l.map((d,i)=>`<button data-i="${i}" style="left:${((d.x-VB[0])/VB[2]*100).toFixed(2)}%;top:${((d.y-VB[1])/VB[3]*100).toFixed(2)}%" aria-label="${i+1}. ${esc(d.t)}">${i+1}</button>`).join('');
  let n=0;insEl.querySelector('.i-ix').innerHTML=(D.g||[['',D.l.length]]).map(g=>`<div>${g[0]?`<h3>${g[0]}</h3>`:''}<ol>${D.l.slice(n,n+=g[1]).map((d,j)=>{const i=n-g[1]+j;return`<li><button data-i="${i}"><i>${i+1}</i>${esc(d.t)}</button></li>`}).join('')}</ol></div>`).join('');
- insEl.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>insPick(+b.dataset.i,b.closest('.i-ix')));insPick(-1)}
+ insEl.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>insPick(+b.dataset.i,b.closest('.i-ix')));insPick(-1);getAhead(k)}
 function insPick(i,far){insK=i;const D=IN[insG],d=i<0?D.o:D.l[i],e=insEl.querySelector('.i-det'),n=D.l.length;insEl.querySelectorAll('[data-i]').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
  const lit=insG==='parts'?(i<0?null:LIT.parts[i]):insG==='guard'?['guard']:['band'];insEl.querySelectorAll('[data-g]:not(section)').forEach(g=>g.classList.toggle('dim',!!lit&&!lit.includes(g.dataset.g)));
- e.innerHTML=(d.i?`<figure class="f-${d.i}" style="background-image:url(${inS(d.i)}),url(ph/in/s/${d.i}.webp?v=3)"><img ${inSrc(d.i)} alt="${esc(d.t)}" decoding="async" onload="this.classList.add('ok')"></figure><p class="cr">${d.n?esc(d.n)+' ':''}${credit(d.i)}</p>`:'')+`<h3>${i<0?'':`<i>${i+1}</i>`}${esc(d.t)} <span lang="zh">${esc(d.z)}</span></h3><p>${esc(d.p)}</p>${d.w?`<h4>${i<0?'Why it matters':'Why it is here'}</h4><p>${esc(d.w)}</p>`:''}`+(n?`<div class="i-nav"><button class="pv" ${i<0?'disabled':''}>Back</button><button class="nx">${i<0?'Start with 1':i>=n-1?'Overview':'Next'}</button></div>`:'');
+ e.innerHTML=(d.i?`<figure class="f-${d.i}"><img alt="${esc(d.t)}" decoding="async" onload="this.classList.add('ok')"></figure><p class="cr">${d.n?esc(d.n)+' ':''}${credit(d.i)}</p>`:'')+`<h3>${i<0?'':`<i>${i+1}</i>`}${esc(d.t)} <span lang="zh">${esc(d.z)}</span></h3><p>${esc(d.p)}</p>${d.w?`<h4>${i<0?'Why it matters':'Why it is here'}</h4><p>${esc(d.w)}</p>`:''}`+(n?`<div class="i-nav"><button class="pv" ${i<0?'disabled':''}>Back</button><button class="nx">${i<0?'Start with 1':i>=n-1?'Overview':'Next'}</button></div>`:'');
  if(n){e.querySelector('.pv').onclick=()=>{insPick(i-1);focusNav('.pv')};e.querySelector('.nx').onclick=()=>{insPick(i>=n-1?-1:i+1);focusNav('.nx')}}
  e.classList.remove('enter');void e.offsetWidth;e.classList.add('enter');if(far&&innerWidth<=1000)insEl.scrollTo({top:Math.max(0,insEl.querySelector('.i-plan').offsetTop-60),behavior:RM?'auto':'smooth'});
- {const m=e.querySelector('figure img');if(m)setTimeout(()=>{if(m.isConnected&&!m.naturalWidth&&m.dataset.l){m.src=m.dataset.l;m.dataset.l=''}},4000)}   /* a server that hangs is given four seconds, then ours answers */
- const x=D.l[i+1];if(x&&x.i)new Image().src=net.at()+'ph/in/'+x.i+'.webp?v=3'}
+ if(d.i){const f=e.querySelector('figure'),m=f.firstChild;pic(d.i,1,1).then(u=>f.style.backgroundImage='url("'+u+'")');pic(d.i,0,1).then(u=>m.src=u)}
+ const x=D.l[i+1];if(x&&x.i)pic(x.i)}
 function focusNav(c){const b=insEl.querySelector(c);(b&&!b.disabled?b:insEl.querySelector('.nx')).focus({preventScroll:true})}
 function openIns(k){if(!insEl)insBuild();insFrom=document.activeElement;if(auto)setAuto(false);insTab(typeof k==='string'?k:'parts');insEl.scrollTop=0;void insEl.offsetWidth;insEl.classList.add('on');modal(insEl,true);$('insX').focus({preventScroll:true})}
 function closeIns(){if(!insEl||!insEl.classList.contains('on'))return;insEl.classList.remove('on');modal(insEl,false);dirty=true;wakeUp();if(insFrom&&insFrom.isConnected)insFrom.focus({preventScroll:true});insFrom=null}
 addEventListener('keydown',e=>{if(!insEl||!insEl.classList.contains('on'))return;const n=IN[insG].l.length;if(e.key==='Escape')closeIns();else if(n&&e.key==='ArrowRight')insPick(insK>=n-1?-1:insK+1);else if(n&&e.key==='ArrowLeft')insPick(insK<0?n-1:insK-1);else{e.stopImmediatePropagation();return}e.preventDefault();e.stopImmediatePropagation()},true);
 $('bIns').onclick=()=>openIns();
 /* three pictures at every stop around the platform: the way in */
-$('bed').innerHTML=[['parts','room','His coffin'],['band','m5','His band'],['guard','g7','His guardians']].map(c=>`<button data-k="${c[0]}"><img src="${inS(c[1])}" data-l="ph/in/s/${c[1]}.webp?v=3" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"><span>${c[2]}</span></button>`).join('');
+$('bed').innerHTML=[['parts','room','His coffin'],['band','m5','His band'],['guard','g7','His guardians']].map(c=>`<button data-k="${c[0]}"><img alt="" decoding="async"><span>${c[2]}</span></button>`).join('');
 $('bed').querySelectorAll('button').forEach(b=>b.onclick=()=>openIns(b.dataset.k));
-let inPre=false;function insReady(){if(!inPre){inPre=true;setTimeout(inAll,900)}}
+function bedPics(){$('bed').querySelectorAll('img').forEach((m,i)=>{if(!m.src)pic(['room','m5','g7'][i],1,1).then(u=>m.src=u)})}
+let inPre=false;function insReady(){bedPics();if(!inPre){inPre=true;setTimeout(inAll,900)}}
 /* ---------- camera ---------- */
 let pmx=1,pmy=1,p8=0,p9=0,cyw=1,syw=0,crp=1,srp=0,cardS=0,cardV=0;
 function setCam(){const SH=30,sp=Math.max(-SH,Math.min(SH,pitch)),rp=(pitch-sp)*D2R;pmy=1/Math.tan(fov*jz/2*D2R);pmx=pmy*H/W;p8=-cardS;p9=pmy*Math.tan(sp*D2R)-cardV;cyw=Math.cos(yaw*D2R);syw=Math.sin(yaw*D2R);crp=Math.cos(rp);srp=Math.sin(rp)}
