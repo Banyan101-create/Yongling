@@ -41,7 +41,7 @@ const ZP={'3839':['棺床南面','棺床的南端：中间是两位舞伎，两�
 '3840':['棺床','从侧面看棺床：雕花的基座、石板床面，以及上面被盗扰后的残迹。','像一张底座华美、桌面却被洗劫一空的桌子。'],
 '3862':['王建坐像','红砂岩雕成，高约86厘米，头戴幞头，身穿长袍，腰系玉带。博物馆认为他的面容与史书记载相符：眉骨高隆，额头宽阔。','照相机出现之前的肖像：努力刻出他真实的模样。']};
 const ZHS=[['先在地面建墓室','大多数帝陵都深挖地下。永陵的工匠却先平整地面，铺好卵石地基，再在上面建造石室。它是目前已知唯一一座墓室建在地面以上的帝王陵。','像盖一栋没有地下室的房子，一楼直接坐落在地面上。'],
-['用石券做顶','工匠没有用平石板封顶，而是在墓室上方砌起一道道弧形石券，从前室一直排到后室。','把两手指尖对顶成一座小山，从上往下压，手指不会塌，反而顶得更紧。石券也是同样的道理。'],
+['用石券做顶','工匠没有用平石板封顶，而是在墓室上方砌起一道道弧形石券，从前室一直排到后室。券与券之间铺石板，室外再用十多重大型青砖紧紧包裹。','把两手指尖对顶成一座小山，从上往下压，手指不会塌，反而顶得更紧。石券也是同样的道理。'],
 ['堆起封土','最后，在整座建筑上堆土，形成高约15米、直径约80米的圆形墓冢。','一座五层楼高的土山，坐在墓室的屋顶上。'],
 ['为什么至今不塌','泥土压在每一道石券上，弧形把压力转向两侧，再往下传到厚墙和地面，石块因此越压越紧，不会掉下来。所以墓室能屹立1100多年，其间在20世纪50年代和80年代做过维修。','像车来车往的石拱桥：载重越大，石块咬合得越紧。']];
 const ZQ=[['泥土很轻，没有多少重量','不对。一座15米高的土丘重达数万吨。'],['弧形石券把重量转向两侧的墙壁和地面','答对了。弧形把重量分散开，石块越压越紧，不会塌落。'],['墓顶里藏着钢梁','这里没有钢材。墓室建于918年，用的是石料和砖。']];
@@ -85,6 +85,8 @@ l:[['拍板','几片木板一端用绳系住，相互拍击，为整个乐队打
 ['贝','真正的海螺，像号角一样吹响。','佛教仪式中会吹法螺，这与安放在须弥座上的棺椁正相呼应。'],
 ['铜钹','一对铜制的钹，其中一片正对着你，像一只盘子。','又一件来自西方的乐器。把整支乐队合起来看，就是一幅唐人与外部世界交往的地图。'],
 ['羯鼓','第二面羯鼓，放在小架上。','她坐在西侧的末尾。乐队从鼓声开始，也在鼓声中结束。']]},
+then:{n:'918年的样子',o:['封墓那一天','这是博物馆影片复原的918年墓室：朱门敞开，棺椁上悬着丝帐，墙壁施有彩绘。如今只剩下石头。','今天看到的石室，当年并不是这样朴素：墙上有彩绘，石刻贴金，棺上垂着丝帐。'],
+l:[['门额彩画','石壁先涂上一层白垩，再在门口和券额上画出花卉。'],['天青与朱红','券顶刷成天青色，券以下的墙壁施朱色。他长眠于此，头顶仍有一片天空。'],['丝帐垂棺','棺椁安放在三层木台上，上方悬挂帷幔灵帐，挂帐的铁钩至今还留在墓顶。'],['长明灯点亮','棺床后的石缸里注满灯油。人们离开时，灯仍然亮着。'],['谥宝与玉册','它们安放在后室王建像前。一千年后，正是玉册证实了墓主人的身份。'],['墓门关闭','王建于918年农历六月初一病逝，同年十一月初三安葬于此，墓门随后关闭。']]},
 guard:{n:'他的守护者',o:['十二神','两侧各六尊，大腿以下没入地面，双手伸到棺床下面，仿佛正把它抬起。它们高50至63厘米，身披铠甲，当年饰有金箔。','主持发掘的冯汉骥认为，它们是古代占卜体系中的十二神，在此护卫皇帝。也有人认为是药师佛的十二神将，或者只是皇帝的侍卫。这里的名称采用冯汉骥的说法。'],
 g:['东侧','西侧'],
 l:[['腾蛇','东侧，从墓门数起第一尊，戴头盔。司掌火与惊恐之神。','绕过棺床时，你第一个遇见的就是他。闯入者应当在这里被吓退。'],
@@ -644,7 +646,7 @@ p13:[{at:[600,520],in:'parts',s:2},{at:[636,350],ph:'wj',t:['Wang Jian himself',
 p14:[{at:[860,520],s:1,t:['Who played what','谁演奏什么'],d:'l',g:'band'},{uv:[.79,.765],ph:'3855'},{uv:[.845,.775],ph:'3854'},{uv:[.905,.775],ph:'3841'}],
 p18:[{at:[430,560],ap:[500,500],s:1,t:['They lift the coffin','托起棺椁的人'],g:'guard'},{uv:[.31,.825],ph:'3860'},{uv:[.36,.67],ph:'3840'}],
 p15:[{at:[800,290],ap:[735,215],s:1,t:['A row of arches','一道道石券'],g:'how'},{at:[960,540],ph:'3849'},{uv:[.12,.79],ph:'3857'}],
-p153:[{at:[640,520],s:1,t:['Wang Jian','王建'],ph:'wj',keep:1},{uv:[.975,.675],ph:'3849'}],
+p153:[{at:[640,520],s:1,t:['Wang Jian','王建'],ph:'wj',keep:1,g:'then'},{uv:[.975,.675],ph:'3849'}],
 p192:[{at:[610,420],s:1,t:['A lap of the hill','绕土丘一圈'],g:'back'}],
 p20:[{at:[790,440],s:1,t:['Holding back the hill','挡住泥土'],g:'back'}],
 p21:[{at:[812,290],s:1,t:['All of it is man-made','全由人工堆成'],g:'back'}],
@@ -659,18 +661,18 @@ const NA={p01:111,p02:-64.8,p03:-157.68,p04:-159.84,p05:114.48,p06:114.7,p07:110
 /* ap: the spot to use on a phone, whose view is narrower */
 for(const k in NT)for(const n of NT[k])for(const[f,g]of[['at','uv'],['ap','up']])if(n[f]){const m=1/Math.tan(71.43078*D2R/2),a=(n[f][0]/640-1)/(m*.625),b=(1-n[f][1]/400+m*Math.tan(-3*D2R))/m;n[g]=[(((Math.atan(a)/D2R+NA[k])/360+.75)%1+1)%1,.5-Math.atan(b/Math.hypot(a,1))/Math.PI]}
 const dirOf=uv=>{const y=yawOf(uv[0],aCur)*D2R,p=(.5-uv[1])*Math.PI;return[Math.cos(p)*Math.sin(y),Math.sin(p),-Math.cos(p)*Math.cos(y)]},spot=o=>o.vp&&isPh()?o.vp:o.v;
-const LN={ring:['Walk round the mound','去墓冢环道走走',()=>go('p192','jump')],back:['Back to the walk','回到主路线',()=>go(cur==='p29'?'p05':'p06','jump')],how:['See how the arches hold the hill','看石券如何托起墓冢',()=>openHow()],band:['Meet all twenty-four','认识全部二十四人',()=>openIns('band')],guard:['Meet the twelve guardians','认识十二神',()=>openIns('guard')],parts:['See it from above','从上方俯瞰',()=>openIns('parts')]};
+const LN={ring:['Walk round the mound','去墓冢环道走走',()=>go('p192','jump')],back:['Back to the walk','回到主路线',()=>go(cur==='p29'?'p05':'p06','jump')],how:['See how the arches hold the hill','看石券如何托起墓冢',()=>openHow()],band:['Meet all twenty-four','认识全部二十四人',()=>openIns('band')],guard:['Meet the twelve guardians','认识十二神',()=>openIns('guard')],then:['See it in 918','看918年的样子',()=>openIns('then')],parts:['See it from above','从上方俯瞰',()=>openIns('parts')]};
 const pk=a=>a[ZHM?1:0];
 /* the first sentence or two in the label, the rest behind "Read on" */
 function cut(p){const a=ZHM?p.match(/[^。！？]+[。！？]?/g):p.split(/(?<=[.!?”])\s+(?=[A-Z0-9“])/),lim=ZHM?74:172;let s=a[0],i=1;if(a[1]&&(s+a[1]).length<=lim)s+=(ZHM?'':' ')+a[i++];return[s,a.slice(i).join(ZHM?'':' ')]}
 function noteOf(id,n){const s=S[id],o={t:'',p:'',m:'',a:'',ph:n.ph||'',g:n.g||''};
  if(n.how){o.t=pk(['Stone arches','石券']);o.p=pk(['Fourteen sandstone arches carry the weight of the mound down into the side walls. The ceiling was once painted sky blue and the walls red.','十四道红砂岩拱券撑起墓顶，把墓冢的重量传到两侧的墙壁上。当年券顶涂成天青色，壁面则是朱红色。']);o.g='how'}
- else if(n.in){const d=IN[n.in].o;o.t=n.in==='parts'?pk(['His coffin lay here','他的棺椁就在这里']):d.t;[o.p,o.m]=cut(d.p);o.g=n.in;if(n.s===2){o.m+=(o.m?'\n':'')+s.p;o.a=s.a}else o.a='',o.m+=(o.m?'\n':'')+d.w}
+ else if(n.in){const d=IN[n.in].o;if(n.in==='parts')o.g2='then';o.t=n.in==='parts'?pk(['His coffin lay here','他的棺椁就在这里']):d.t;[o.p,o.m]=cut(d.p);o.g=n.in;if(n.s===2){o.m+=(o.m?'\n':'')+s.p;o.a=s.a}else o.a='',o.m+=(o.m?'\n':'')+d.w}
  else if(n.s){o.t=pk(n.t);[o.p,o.m]=cut((n.f||(x=>x))(s.p));o.a=s.a;if(n.ph)o.m+=(o.m?'\n':'')+PH[n.ph][2]}
  else if(n.i){const d=INFO[n.i];o.t=d[1];[o.p,o.m]=cut(d[2]);o.a=d[3]}
  else{const d=PH[n.ph];o.t=n.t?pk(n.t):d[1];[o.p,o.m]=cut(d[2]);o.a=d[3]}
  if(n.ph0)o.ph=n.ph0;return o}
-const hotsEl=$('hots'),say=$('say'),lnP=$('ln').firstElementChild;let hotEls=[],quietFocus=false,nAct=-1,actPin=false,cand=-1,candT=0,sayT=0,sayN=null,sw=0,sh=0,shut=-1;
+const hotsEl=$('hots'),say=$('say'),lnP=$('ln').firstElementChild;let hotEls=[],quietFocus=false,nAct=-1,actPin=false,cand=-1,candT=0,sayT=0,sayN=null,sw=0,sh=0,shut=-1,shutAt=[0,0];
 let labs=true;try{labs=localStorage.getItem('yl-labels')!=='0'}catch(e){}
 function setLabs(on){labs=on;try{localStorage.setItem('yl-labels',on?'1':'0')}catch(e){}document.body.classList.toggle('nolab',!on);$('bTag').setAttribute('aria-pressed',on);if(on){shut=-1;firstNote()}else showNote(-1);dirty=true}
 $('bTag').onclick=()=>{setLabs(!labs);if(labs&&!busy&&!introOn&&!hotEls.some(o=>o.vis))faceStory()};
@@ -680,7 +682,7 @@ function faceStory(){if(!hotEls.length)return;const id=cur,uv=isPh()&&NT[cur][0]
  setTimeout(()=>{if(cur!==id||busy||turnId!==n0)return;actPin=[yaw,pitch];showNote(0)},980)}
 function buildHots(){hotsEl.textContent='';hotEls=[];showNote(-1,1);shut=-1;const L=NT[cur]||[];
  L.forEach((n,i)=>{const el=document.createElement('button');el.className='hot';el.setAttribute('aria-label',noteOf(cur,n).t);el.style.visibility='hidden';el.innerHTML='<i></i>';
-  el.onclick=e=>{e.stopPropagation();if(auto)setAuto(false);if(nAct===i&&say.classList.contains('on')){shut=i;showNote(-1)}else{shut=-1;actPin=[yaw,pitch];showNote(i)}};
+  el.onclick=e=>{e.stopPropagation();if(auto)setAuto(false);if(nAct===i&&say.classList.contains('on')){shut=i;shutAt=[yaw,pitch];showNote(-1)}else{shut=-1;actPin=[yaw,pitch];showNote(i)}};
   el.onfocus=()=>{if(!quietFocus&&el.matches(':focus-visible')&&!busy){turnTo(yawOf(n.uv[0],aCur));shut=-1;actPin=[yaw,pitch];showNote(i)}};
   hotsEl.appendChild(el);hotEls.push({el,v:dirOf(n.uv),vp:n.up?dirOf(n.up):null,vis:null});if(!introOn)setTimeout(()=>el.classList.add('in'),320+i*120)});
  if(!introOn)setTimeout(firstNote,RM?60:620,cur)}
@@ -688,10 +690,10 @@ function buildHots(){hotsEl.textContent='';hotEls=[];showNote(-1,1);shut=-1;cons
 function firstNote(id){if(!labs||introOn||busy||(id&&id!==cur)||nAct>=0||shut>=0||!hotEls.length)return;dirty=true;if(hotEls[0].vis!==false){actPin=[yaw,pitch];showNote(0)}}
 function showNote(i,now){if(i===nAct)return;nAct=i;cand=-1;clearTimeout(candT);clearTimeout(sayT);say.classList.remove('on');$('ln').classList.remove('on');hotEls.forEach((o,k)=>o.el.classList.toggle('a',k===i));if(i<0){if(now)say.textContent='';return}
  sayT=setTimeout(()=>{fillNote(i);placeSay();say.classList.add('on');$('ln').classList.add('on')},now||RM?0:190)}
-function fillNote(i,more){const n=NT[cur][i],o=noteOf(cur,n);sayN=o;const x=o.m||o.a,G=LN[o.g],br=t=>t.split('\n').map(q=>`<p>${esc(q)}</p>`).join('');
- say.classList.toggle('more',!!more);say.innerHTML=(o.ph?`<button class="sp" aria-label="${tr('See the photo full size')}"><img src="${net.at()}ph/s/${o.ph}.webp?v=12" data-l="ph/s/${o.ph}.webp?v=12" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"></button>`:'')+`<h3>${esc(o.t)}</h3><div class="sb"><p>${esc(o.p)}</p>${more&&o.m?br(o.m):''}${more&&o.a?`<p class="sa">${esc(o.a)}</p>`:''}</div><div class="sl">${x?`<button class="sm" aria-expanded="${!!more}">${tr(more?'Less':'Read on')}</button>`:''}${G?`<button class="sg">${pk(G)}</button>`:''}</div>`;
- const q=c=>say.querySelector(c);if(q('.sp'))q('.sp').onclick=()=>openCU(o.ph);if(q('.sm'))q('.sm').onclick=()=>{if(auto)setAuto(false);actPin=[yaw,pitch];fillNote(i,!more);placeSay();const b=say.querySelector('.sm');b&&b.focus({preventScroll:true})};if(q('.sg'))q('.sg').onclick=()=>{if(auto)setAuto(false);G[2]()};
- if(o.g==='band'||o.g==='guard'||o.g==='parts')insReady();sw=say.offsetWidth;sh=say.offsetHeight}
+function fillNote(i,more){const n=NT[cur][i],o=noteOf(cur,n);sayN=o;const x=o.m||o.a,G=LN[o.g],G2=LN[o.g2],br=t=>t.split('\n').map(q=>`<p>${esc(q)}</p>`).join('');
+ say.classList.toggle('more',!!more);say.innerHTML=(o.ph?`<button class="sp" aria-label="${tr('See the photo full size')}"><img src="${net.at()}ph/s/${o.ph}.webp?v=12" data-l="ph/s/${o.ph}.webp?v=12" onerror="if(this.dataset.l){this.src=this.dataset.l;this.dataset.l=''}" alt="" decoding="async"></button>`:'')+`<h3>${esc(o.t)}</h3><div class="sb"><p>${esc(o.p)}</p>${more&&o.m?br(o.m):''}${more&&o.a?`<p class="sa">${esc(o.a)}</p>`:''}</div><div class="sl">${x?`<button class="sm" aria-expanded="${!!more}">${tr(more?'Less':'Read on')}</button>`:''}${G2?`<button class="sh">${pk(G2)}</button>`:''}${G?`<button class="sg">${pk(G)}</button>`:''}</div>`;
+ const q=c=>say.querySelector(c);if(q('.sp'))q('.sp').onclick=()=>openCU(o.ph);if(q('.sm'))q('.sm').onclick=()=>{if(auto)setAuto(false);actPin=[yaw,pitch];fillNote(i,!more);placeSay();const b=say.querySelector('.sm');b&&b.focus({preventScroll:true})};for(const[c,g]of[['.sg',G],['.sh',G2]])if(q(c))q(c).onclick=()=>{if(auto)setAuto(false);g[2]()};
+ if(o.g==='band'||o.g==='guard'||o.g==='parts'||o.g==='then')insReady();sw=say.offsetWidth;sh=say.offsetHeight}
 /* the words sit beside the object and move with it; on a phone they rest above the buttons and only the line moves */
 function placeSay(){if(nAct<0||!hotEls[nAct])return;const q=project(spot(hotEls[nAct])),x=q[0],y=q[1],R=W-(mapP.classList.contains('on')?mapP.offsetWidth:0),d=NT[cur][nAct].d||'r';
  if(isPh()){const t=say.offsetTop,X=Math.max(28,Math.min(W-28,x));lnP.setAttribute('d',q[2]&&y<t-30?`M${X.toFixed(1)} ${(y+13).toFixed(1)}V${t-8}`:'');return}
@@ -705,7 +707,7 @@ function placeHots(){if(!hotEls.length)return;const ph=isPh(),cx=W/2,cy=H*.48,Rm
  if(nAct>=0){placeSay();if(ad>1e8){actPin=false;showNote(-1)}}
  if(!labs||busy||introOn||!hotEls[0].el.classList.contains('in'))return;
  /* whatever you turn to look at speaks next, one thing at a time */
- if(shut>=0&&(nb!==shut||nd>Rm))shut=-1;let want=nAct;if(actPin&&(Math.abs(adiff(actPin[0],yaw))>11||Math.abs(actPin[1]-pitch)>8))actPin=false;if(!actPin&&nb>=0&&nb!==nAct&&nb!==shut&&nd<Rm&&(nAct<0||nd<ad*.7))want=nb;else if(nAct>=0&&!actPin&&ad>Rm*1.7)want=-1;
+ if(shut>=0&&(Math.abs(adiff(shutAt[0],yaw))>11||Math.abs(shutAt[1]-pitch)>8))shut=-1;let want=nAct;if(actPin&&(Math.abs(adiff(actPin[0],yaw))>11||Math.abs(actPin[1]-pitch)>8))actPin=false;if(!actPin&&shut<0&&nb>=0&&nb!==nAct&&nd<Rm&&(nAct<0||nd<ad*.7))want=nb;else if(nAct>=0&&!actPin&&ad>Rm*1.7)want=-1;
  if(want!==nAct){if(want!==cand){cand=want;clearTimeout(candT);candT=setTimeout(()=>{const w=cand;cand=-1;if(busy||!labs)return;actPin=false;showNote(w)},260)}}else if(cand!==-1){cand=-1;clearTimeout(candT)}}
 
 /* ---------- caption and next stop ---------- */
@@ -800,7 +802,7 @@ for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventLis
 $('bAuto').onclick=()=>setAuto(!auto);
 addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const btn=e.target.closest&&e.target.closest('button');if(introOn){if(e.key==='Enter'&&!btn)enter();return}
  if(cuEl.classList.contains('on')){if(e.key==='Escape')closeCU();return}if(how.classList.contains('on')){if(e.key==='Escape')closeHow();if(e.key==='ArrowRight')hStep(hs+1);if(e.key==='ArrowLeft')hStep(hs-1);return}
- if(e.key==='Escape'){if(mapP.classList.contains('on'))showMap(false);else if(nAct>=0){shut=nAct;showNote(-1)}return}if(e.key==='l'){setLabs(!labs);return}
+ if(e.key==='Escape'){if(mapP.classList.contains('on'))showMap(false);else if(nAct>=0){shut=nAct;shutAt=[yaw,pitch];showNote(-1)}return}if(e.key==='l'){setLabs(!labs);return}
  if(e.key==='ArrowLeft'||e.key==='a'){turnId++;vy=Math.max(-2.6,vy-1.3);e.preventDefault()}if(e.key==='ArrowRight'||e.key==='d'){turnId++;vy=Math.min(2.6,vy+1.3);e.preventDefault()}
  const ahead=o=>{let best=null,bd=70;for(const a of arrows){const d=Math.abs(adiff(yaw+o,a.ps));if(d<bd){bd=d;best=a}}if(best)go(best.to)};if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();ahead(0)}if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();ahead(180)}
  if(e.key==='m')showMap(!mapP.classList.contains('on'));if(e.key==='+'||e.key==='=')glideFov((fovGoal||fov)*.8);if(e.key==='-')glideFov((fovGoal||fov)/.8)});
@@ -822,7 +824,7 @@ cuW.addEventListener('pointermove',e=>{if(!cp.has(e.pointerId))return;const o=cp
 const how=document.getElementById('how');let hs=0;
 const HS=[
  ['Build on the ground','先在地面建墓室','Most imperial tombs were dug deep underground. At Yongling the builders levelled the ground and built the stone rooms on top of it, on a foundation of cobbles. It is the only known emperor’s tomb whose chamber stands above ground.','Building a house with no basement: the ground floor sits right on the earth.'],
- ['Roof it with arches','用石券做顶','Instead of a flat stone roof, they built a row of curved stone arches over the rooms, one after another, from the front room to the rear room.','Press your fingertips together to make a peak. Push down on top, and your fingers press harder into each other instead of folding. An arch does the same with stone.'],
+ ['Roof it with arches','用石券做顶','Instead of a flat stone roof, they built a row of curved stone arches over the rooms, one after another, from the front room to the rear room. Stone slabs fill the gaps, and more than ten layers of big grey brick wrap the outside.','Press your fingertips together to make a peak. Push down on top, and your fingers press harder into each other instead of folding. An arch does the same with stone.'],
  ['Pile on the hill','堆起封土','Finally, earth was heaped over the whole building, making a round mound about 15 m high and about 80 m across.','A five-storey building made of soil, sitting on the roof of the tomb.'],
  ['Why it still stands','为什么至今不塌','The earth pushes down on every arch. The curve turns that push sideways and down into the thick side walls and the ground, so the stones squeeze tighter together instead of falling in. That is why the rooms have stood for over 1,100 years, with some repairs in the 1950s and 1980s.','A stone bridge carrying traffic. The heavier the load, the more tightly the stones lock together.']];
 if(ZHM)HS.forEach((h,i)=>[h[0],h[2],h[3]]=ZHS[i]);
@@ -850,10 +852,12 @@ function drawDG(n){const ph=innerWidth<=700,f=ph?21:14,L='#f3efe7',D='rgba(243,2
   h+=ph?t(640,62,'weight of earth','end')+t(424,236,'pushed sideways','','#dcbc7e')+t(424,262,'and down into walls','','#dcbc7e'):t(478,92,'weight of earth')+ln('M472 92L404 92',D,.8)+t(424,234,'pushed sideways','','#dcbc7e')+t(424,252,'and down into walls','','#dcbc7e')}
  h+=t(640,ph?398:392,ph?'Simplified, not to scale':'Cross-section, simplified, not to scale','end',D);dg.innerHTML=h;dg.style.fontFamily=ZHM?'"Noto Serif SC","Songti SC",serif':'"EB Garamond",Georgia,serif'}
 const hd=document.getElementById('hDots');HS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=i+1;b.setAttribute('aria-label',ZHM?'第'+(i+1)+'步':'Step '+(i+1));b.onclick=()=>hStep(i);hd.appendChild(b)});
+const HF=[['Packing sand and stone into the foundation','回填沙石，夯筑地基'],['The arches go up, one after another','石券一道接一道立起来'],['Earth is packed down around the brick shell, layer by layer','在砖拱外覆土，层层夯实'],['The finished tomb, cut open: fourteen arches, three rooms','建成后的地宫剖面：十四道券拱，前中后三室']];
 function hStep(i){hs=Math.max(0,Math.min(HS.length-1,i));const s=HS[hs];drawDG(hs);
  hd.querySelectorAll('button').forEach((b,j)=>b.classList.toggle('on',j===hs));
  document.getElementById('hH').innerHTML=esc(s[0])+(ZHM?'':'<span>'+esc(s[1])+'</span>');document.getElementById('hP').textContent=s[2];document.getElementById('hA').innerHTML=AN(esc(s[3]));
  document.getElementById('hPrev').disabled=hs===0;const nx=document.getElementById('hNext');nx.textContent=hs===HS.length-1?tr('Back to the tour'):tr('Next step');
+ {const f=document.getElementById('hF'),k='h'+(hs+1);f.className='';f.innerHTML='<img alt="" decoding="async"><figcaption>'+esc(HF[hs][ZHM?1:0])+'<small>'+esc(FILMC())+'</small></figcaption>';const m=f.firstChild;m.onload=()=>m.classList.add('ok');pic(k,0,1).then(u=>m.src=u);if(hs<3)pic('h'+(hs+2))}
  document.getElementById('quiz').classList.toggle('on',hs===HS.length-1)}
 document.getElementById('hPrev').onclick=()=>hStep(hs-1);
 document.getElementById('hNext').onclick=()=>{if(hs===HS.length-1)closeHow();else hStep(hs+1)};
@@ -926,13 +930,23 @@ guard:{n:'His guardians',o:{t:'Twelve guardians',z:'十二神',i:'guards',p:'Six
  {t:'The Dark Warrior',z:'玄武',p:'West side, third, in a helmet with a neck guard. The guardian of the north, linked with thieves.',w:'He did not stop them. The tomb was robbed long before it was dug up.'},
  {t:'The Great Constant',z:'太常',p:'West side, fourth, in a carved cap. He looks after robes, food and feasts.',w:'He belongs next to the band. Together they make this a palace that never closes.',n:'Matched by his cap. Best guess.'},
  {t:'The White Tiger',z:'白虎',p:'West side, fifth, in a helmet. The guardian of the west, and a spirit of weapons.',w:'He is the partner of the Green Dragon, who is fifth on the other side. They face each other across the coffin.',n:'A helmeted figure on this side, seen from above. No clear open photo of the White Tiger exists yet.'},
- {t:'The Empty Sky',z:'天空',p:'West side, sixth, in a pointed cap. A spirit of tricks and empty things.',w:'He closes the circle. Together the twelve stand for every direction, so nothing could reach the emperor from any side.'}]}};
+ {t:'The Empty Sky',z:'天空',p:'West side, sixth, in a pointed cap. A spirit of tricks and empty things.',w:'He closes the circle. Together the twelve stand for every direction, so nothing could reach the emperor from any side.'}]},
+/* the tomb as the museum's film pictures it on the day it was closed */
+then:{n:'In 918',big:1,o:{t:'The day it was sealed',z:'公元918年',i:'then',p:'This is the museum’s reconstruction of the tomb in 918: red doors open, silk over the coffin, the walls painted. Today only the stone is left.',w:'The rooms you walk through were never meant to look bare. They were painted, gilded and hung with silk.'},
+ l:[
+ {t:'Flowers over the doorways',z:'门额彩画',i:'flower',p:'The bare stone was covered in white first. Then flowers were painted on the arches over the doorways.'},
+ {t:'Blue above, red below',z:'天青与朱红',i:'paint',p:'The ceiling was painted sky blue, and the walls under it red. Lying here, he had a sky of his own.'},
+ {t:'Silk over the coffin',z:'帷幔灵帐',i:'canopy',p:'The coffin stood on three wooden steps. A silk canopy hung over it from the iron hooks you can still see in the roof.'},
+ {t:'The lamp is lit',z:'长明灯',i:'lamp',p:'Oil was poured into the stone vat behind the coffin, and a lamp was left burning when everyone walked out.'},
+ {t:'His seal and jade books',z:'谥宝 玉册',i:'jade',p:'They were laid in front of his statue in the rear room. A thousand years later, the jade books are what proved whose tomb this was.'},
+ {t:'The doors close',z:'墓门关闭',i:'shut',p:'He died on the first day of the sixth lunar month of 918 and was buried here on the third day of the eleventh. Then the doors were shut.'}]}};
 if(ZHM)for(const g in IN){const Z=ZN[g],D=IN[g];D.n=Z.n;[D.o.t,D.o.p,D.o.w]=Z.o;if(Z.g)D.g.forEach((q,i)=>q[0]=Z.g[i]);zSay(D.l,g==='guard'?['t','p','w','n']:['t','p','w'],Z.l)}
-IN.band.l.forEach((d,i)=>d.i='m'+(i+1));IN.guard.l.forEach((d,i)=>{d.i='g'+(i+1);d.x=62+(i%6)*124;d.y=i<6?207:-207});
+IN.then.l.forEach(d=>{d.x=d.y=0});IN.band.l.forEach((d,i)=>d.i='m'+(i+1));IN.guard.l.forEach((d,i)=>{d.i='g'+(i+1);d.x=62+(i%6)*124;d.y=i<6?207:-207});
 {const B=IN.band.l,q=[-124,-42,42,124];B.forEach((d,i)=>{if(i<4){d.x=-14;d.y=q[i]}else{const e=i<14,k=e?i-4:i-14;d.x=37+k*74.6;d.y=e?190:-190}})}
 const CRE={"m1":"ART","m2":"ART","m3":"ART","m4":"ART","m5":"ART","m6":"ART","m7":"ART","m8":"ART","m9":"ART","m10":"ART","m11":"ART","m12":"ART","m13":"ART","m14":"ART","m15":"ART","m16":"ART","m17":"ART","m18":"ART","m19":"ART","m20":"ART","m21":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03457"],"m22":"ART","m23":"ART","m24":"ART","g4":["Augusthaiho","CC BY-SA 4.0","永陵力士03502"],"g5":["Augusthaiho","CC BY-SA 4.0","永陵力士03467"],"g6":["Augusthaiho","CC BY-SA 4.0","永陵力士03464"],"g7":["Augusthaiho","CC BY-SA 4.0","永陵力士03447"],"g8":"ART","g9":["Augusthaiho","CC BY-SA 4.0","永陵力士03476"],"g10":["Augusthaiho","CC BY-SA 4.0","永陵力士03474"],"g12":["Augusthaiho","CC BY-SA 4.0","永陵棺床角落03482"],"room":["Yumeto","CC BY-SA 4.0","20250512_Middle_room_of_the_Yong_Ling"],"base":["Augusthaiho","CC BY-SA 4.0","永陵棺床角落03483"],"dragon":"ART","phoenix":["Augusthaiho","CC BY-SA 4.0","王建墓棺床浮雕03450"],"slab":["Kcx36","CC BY-SA 4.0","王建墓棺床_02"],"steps":["Augusthaiho","CC BY-SA 4.0","永陵03468"],"coffin":["Augusthaiho","CC BY-SA 4.0","王建墓03424"],"goods":["Kcx36","CC BY-SA 4.0","王建墓棺床_01"],"hooks":["Augusthaiho","CC BY-SA 4.0","永陵铁构件03507"],"belt":["Yumeto","CC BY-SA 4.0","20250515_Jade_belt_in_the_Sichuan_Museum"],"front":["Augusthaiho","CC BY-SA 4.0","王建墓03446"],"guards":["Augusthaiho","CC BY-SA 4.0","永陵力士03467"],"g1":"ART"};
 const ARTC=()=>`${ZHM?'摄影：':'Photo: '}<a href="https://mp.weixin.qq.com/s?__biz=MzI0OTE5MjM0OQ==&amp;mid=2655364069&amp;idx=1&amp;sn=ba10b44731ceae6f80fd55baf44e8daf" target="_blank" rel="noopener">锦阳轩主，北京交大古建筑</a>${ZHM?'，经调色':', toned'}`;
-const credit=k=>{const c=CRE[k];if(c==='ART')return ARTC();return c?`${ZHM?'摄影：':'Photo: '}<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[2])}.jpg" target="_blank" rel="noopener">${esc(c[0])}</a>, ${esc(c[1])}${ZHM?'，经裁切与调色':', cropped and toned'}`:tr('Photo taken for this tour')};
+const FILMC=()=>ZHM?'影片《永陵修建过程》截图（永陵博物馆展厅播放），经调色':'Still from “How Yongling Was Built”, the film shown at the Yongling Museum, toned';
+const credit=k=>{const c=CRE[k];if(/^(then|flower|paint|canopy|lamp|jade|shut)$/.test(k))return FILMC();if(c==='ART')return ARTC();return c?`${ZHM?'摄影：':'Photo: '}<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[2])}.jpg" target="_blank" rel="noopener">${esc(c[0])}</a>, ${esc(c[1])}${ZHM?'，经裁切与调色':', cropped and toned'}`:tr('Photo taken for this tour')};
 const VB=[-62,-240,974,480];
 function bedPlan(){let s='',rs=7;const R=()=>(rs=(rs*16807)%2147483647)/2147483647,f=v=>v.toFixed(1);
  const rough=(x,y,w,h,j)=>{let p=[];const go=(ax,ay,bx,by)=>{const n=Math.max(3,Math.round(Math.hypot(bx-ax,by-ay)/17));for(let i=0;i<n;i++){const t=i/n,o=(R()-.5)*j;p.push(f(ax+(bx-ax)*t+(by!==ay?o:0))+' '+f(ay+(by-ay)*t+(bx!==ax?o:0)))}};go(x,y,x+w,y);go(x+w,y,x+w,y+h);go(x+w,y+h,x,y+h);go(x,y+h,x,y);return'M'+p.join('L')+'Z'};
@@ -964,8 +978,8 @@ const PIC={},pic=(k,sm,hi)=>{const p='ph/in/'+(sm?'s/':'')+k+'.webp?v=4';return 
 const keysOf=g=>[IN[g].o,...IN[g].l].map(d=>d.i).filter(Boolean),inAll=async()=>{for(const g in IN){const L=keysOf(g);for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(k=>pic(k,1)))}};
 let insAhead='';async function getAhead(g){if(insAhead===g)return;insAhead=g;await new Promise(r=>setTimeout(r,1500));for(const k of keysOf(g)){if(insAhead!==g||!insEl.classList.contains('on')){insAhead='';return}await pic(k)}}   /* while you read, the rest of the page comes in one by one */
 function insBuild(){insEl=document.createElement('section');insEl.className='ins';insEl.id='ins';insEl.setAttribute('role','dialog');insEl.setAttribute('aria-modal','true');insEl.setAttribute('aria-labelledby','insH');
- insEl.innerHTML=`<div class="i-in"><h2 id="insH">${tr('Wang Jian’s resting place')}</h2><div class="i-tabs" role="tablist">${Object.keys(IN).map(k=>`<button role="tab" data-k="${k}">${IN[k].n}</button>`).join('')}</div>
- <div class="i-plan"><div class="i-w">${bedPlan()}<div class="i-pins"></div></div><div class="i-dir"><span>${tr('South, the entrance')}</span><span>${tr('North, his statue')}</span></div></div>
+ insEl.innerHTML=`<div class="i-in"><h2 id="insH">${tr('Wang Jian’s resting place')}</h2><div class="i-tabs" role="tablist">${Object.keys(IN).map(k=>`<button role="tab" data-k="${k}" aria-label="${IN[k].n}"><span>${IN[k].n}</span><i>${(ZHM?{parts:"棺床",band:"伎乐",guard:"十二神",then:"918年"}:{parts:"Coffin",band:"Band",guard:"Guardians",then:"In 918"})[k]}</i></button>`).join('')}</div>
+ <div class="i-plan"><div class="i-w">${bedPlan()}<div class="i-pins"></div></div><div class="i-dir"><span>${tr('South, the entrance')}</span><span>${tr('North, his statue')}</span></div><div class="i-big"></div></div>
  <div class="i-det" aria-live="polite"></div><div class="i-ix"></div>
  <p class="i-src">${ZHM?'平面图依照冯汉骥主编的发掘报告《前蜀王建墓发掘报告》（1964年）所载尺寸按比例绘制，数据转引自中文维基百科和香港教育局。铜环、随葬品、铁钩和十二神的位置为大致标示。维基共享资源的照片各自保留原有许可协议，其中 CC BY-SA 照片的裁切版本以相同协议共享。':`The plan is drawn to scale from the sizes in Feng Hanji’s dig report (前蜀王建墓发掘报告, 1964), as given by Chinese Wikipedia and the Hong Kong Education Bureau. Rings, finds, hooks and guardians are placed approximately. Photos from Wikimedia Commons keep their own licences, and our cropped versions of the CC BY-SA ones are shared under the same licence.`}</p></div><button class="cx tx" id="insX" aria-label="${tr('Close the platform view')}">${tr('Close')}</button>`;
  document.body.appendChild(insEl);insEl.querySelectorAll('.i-tabs button').forEach(b=>b.onclick=()=>insTab(b.dataset.k));$('insX').onclick=closeIns}
@@ -974,11 +988,11 @@ function insTab(k){insG=k;const D=IN[k];insEl.dataset.g=k;insEl.querySelectorAll
  let n=0;insEl.querySelector('.i-ix').innerHTML=(D.g||[['',D.l.length]]).map(g=>`<div>${g[0]?`<h3>${g[0]}</h3>`:''}<ol>${D.l.slice(n,n+=g[1]).map((d,j)=>{const i=n-g[1]+j;return`<li><button data-i="${i}"><i>${i+1}</i>${esc(d.t)}</button></li>`}).join('')}</ol></div>`).join('');
  insEl.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>insPick(+b.dataset.i,b.closest('.i-ix')));insPick(-1);getAhead(k)}
 function insPick(i,far){insK=i;const D=IN[insG],d=i<0?D.o:D.l[i],e=insEl.querySelector('.i-det'),n=D.l.length;insEl.querySelectorAll('[data-i]').forEach(b=>{const on=+b.dataset.i===i;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','true');else b.removeAttribute('aria-current')});
- const lit=insG==='parts'?(i<0?null:LIT.parts[i]):insG==='guard'?['guard']:['band'];insEl.querySelectorAll('[data-g]:not(section)').forEach(g=>g.classList.toggle('dim',!!lit&&!lit.includes(g.dataset.g)));
- e.innerHTML=(d.i?`<figure class="f-${d.i}"><img alt="${esc(d.t)}" decoding="async" onload="this.classList.add('ok')"></figure><p class="cr">${d.n?esc(d.n)+' ':''}${credit(d.i)}</p>`:'')+`<h3>${i<0?'':`<i>${i+1}</i>`}${esc(d.t)}${ZHM?'':` <span lang="zh">${esc(d.z)}</span>`}</h3><p>${esc(d.p)}</p>${d.w?`<h4>${tr(i<0?'Why it matters':'Why it is here')}</h4><p>${esc(d.w)}</p>`:''}`+(n?`<div class="i-nav"><button class="pv" ${i<0?'disabled':''}>${ZHM?'上一个':'Back'}</button><button class="nx">${ZHM&&i>=0&&i<n-1?'下一个':tr(i<0?'Start with 1':i>=n-1?'Overview':'Next')}</button></div>`:'');
+ const lit=D.big?null:insG==='parts'?(i<0?null:LIT.parts[i]):insG==='guard'?['guard']:['band'];insEl.querySelectorAll('[data-g]:not(section)').forEach(g=>g.classList.toggle('dim',!!lit&&!lit.includes(g.dataset.g)));
+ const pf=d.i?`<figure class="f-${d.i}"><img alt="${esc(d.t)}" decoding="async" onload="this.classList.add('ok')"></figure><p class="cr">${d.n?esc(d.n)+' ':''}${credit(d.i)}</p>`:'',bg=insEl.querySelector('.i-big');bg.innerHTML=D.big?pf:'';e.innerHTML=(D.big?'':pf)+`<h3>${i<0?'':`<i>${i+1}</i>`}${esc(d.t)}${ZHM?'':` <span lang="zh">${esc(d.z)}</span>`}</h3><p>${esc(d.p)}</p>${d.w?`<h4>${tr(i<0?'Why it matters':'Why it is here')}</h4><p>${esc(d.w)}</p>`:''}`+(n?`<div class="i-nav"><button class="pv" ${i<0?'disabled':''}>${ZHM?'上一个':'Back'}</button><button class="nx">${ZHM&&i>=0&&i<n-1?'下一个':tr(i<0?'Start with 1':i>=n-1?'Overview':'Next')}</button></div>`:'');
  if(n){e.querySelector('.pv').onclick=()=>{insPick(i-1);focusNav('.pv')};e.querySelector('.nx').onclick=()=>{insPick(i>=n-1?-1:i+1);focusNav('.nx')}}
  e.classList.remove('enter');void e.offsetWidth;e.classList.add('enter');if(far&&innerWidth<=1000)insEl.scrollTo({top:Math.max(0,insEl.querySelector('.i-plan').offsetTop-60),behavior:RM?'auto':'smooth'});
- if(d.i){const f=e.querySelector('figure'),m=f.firstChild;pic(d.i,1,1).then(u=>f.style.backgroundImage='url("'+u+'")');pic(d.i,0,1).then(u=>m.src=u)}
+ if(d.i){const f=(D.big?bg:e).querySelector('figure'),m=f.firstChild;pic(d.i,1,1).then(u=>f.style.backgroundImage='url("'+u+'")');pic(d.i,0,1).then(u=>m.src=u)}
  const x=D.l[i+1];if(x&&x.i)pic(x.i)}
 function focusNav(c){const b=insEl.querySelector(c);(b&&!b.disabled?b:insEl.querySelector('.nx')).focus({preventScroll:true})}
 function openIns(k){if(!insEl)insBuild();insFrom=document.activeElement;if(auto)setAuto(false);insTab(typeof k==='string'?k:'parts');insEl.scrollTop=0;void insEl.offsetWidth;insEl.classList.add('on');modal(insEl,true);$('insX').focus({preventScroll:true})}
