@@ -491,15 +491,17 @@ function want(){const f=tgt||cur||first,L=[],seen=new Set(),add=(id,k,t,foc)=>{i
  return L}
 const whole=()=>{const c=navigator.connection;return!(c&&(c.type==='cellular'||/2g/.test(c.effectiveType||'')))};
 let pumpT=0;const pumpSoon=ms=>{clearTimeout(pumpT);pumpT=setTimeout(pump,ms||0)};
+/* while a film clip is on its way, the far stops wait */
+let filmN=0;const far=w=>filmN>0&&!w.f;
 function pump(){if(ctxLost)return;const L=want(),now=performance.now(),ix=new Map(L.map((w,i)=>[w.key,i])),f=tgt||cur||first,fast=kbps>8000,max=fast?12:kbps&&kbps<500?4:6;
  /* plates: full size where you are, half size next door, the rest given back */
  const near=new Set([f,cur,nextOf(f),...Object.keys(S[f].links)]);
  if(!moving)for(const id in T){const q=T[id];if(q.pl&&!near.has(id)&&q.pl!==pA&&q.pl!==pB)dropPlate(id)}
  if(!st(f).pl||st(f).pl.w<TW)growPlate(f);
  const urgent=L.some(w=>w.f&&slotOf(w.id,w.k).s<2&&slotOf(w.id,w.k).n<3);
- flying.forEach((a,key)=>{const i=ix.get(key);if(a.ac&&(i===undefined||(urgent&&!fast&&!L[i].f&&L[i].id!==f&&L[i].id!==nextOf(f))))a.ac.abort()});
+ flying.forEach((a,key)=>{const i=ix.get(key);if(a.ac&&(i===undefined||far(L[i])||(urgent&&!fast&&!L[i].f&&L[i].id!==f&&L[i].id!==nextOf(f))))a.ac.abort()});
  for(const w of L){if(decoding>=4)break;if(!w.tex||(typeof w.k==='number'&&w.id!==f&&!isFull(w.id)))continue;const s=slotOf(w.id,w.k);if(s.s===2){if(!st(w.id).pl)growPlate(w.id,true);decode(w,s)}}
- let wake=0,skipped=0,local=0;flying.forEach(a=>{if(a.c)local++});for(const w of L){const s=slotOf(w.id,w.k);if(s.s)continue;if(s.r>now){wake=Math.min(wake||1e9,s.r-now);continue}const mine=!!(net.has&&net.has(url(w.id,w.k)));if(mine?local>=14||(urgent&&!w.f):flying.size-local>=max||(urgent&&!w.f&&!fast)){if(++skipped>60)break;continue}if(mine)local++;get(w,s,mine)}
+ let wake=0,skipped=0,local=0;flying.forEach(a=>{if(a.c)local++});for(const w of L){if(far(w))continue;const s=slotOf(w.id,w.k);if(s.s)continue;if(s.r>now){wake=Math.min(wake||1e9,s.r-now);continue}const mine=!!(net.has&&net.has(url(w.id,w.k)));if(mine?local>=14||(urgent&&!w.f):flying.size-local>=max||(urgent&&!w.f&&!fast)){if(++skipped>60)break;continue}if(mine)local++;get(w,s,mine)}
  if(wake)pumpSoon(wake+20);progress()}
 function get(w,s,c){s.s=1;const a={c:c?1:0,ac:window.AbortController?new AbortController():null,p:0,t:performance.now()};flying.set(w.key,a);
  blobOf(w,a).then(b=>{s.b=b;s.s=2;s.n=0;if(!a.c)rate(b.size||0);if(w.k==='lo')thumbsIn(w.id)}).catch(e=>{s.s=0;if(e&&e.name==='AbortError'){s.r=performance.now()+350;return}s.n++;s.r=performance.now()+Math.min(20000,600*Math.pow(2,s.n))}).then(()=>{flying.delete(w.key);pump()})}
@@ -1003,7 +1005,8 @@ addEventListener('keydown',e=>{if(!insEl||!insEl.classList.contains('on'))return
 let inPre=false;function insReady(){if(!inPre){inPre=true;setTimeout(inAll,900)}}
 /* ---------- the museum's film: short silent clips, and four places where it lies exactly over the spot you stand on ---------- */
 const CVT=document.createElement('video').canPlayType('video/mp4; codecs="av01.0.05M.08"')==='probably',CLIP={};
-const clip=k=>CLIP[k]||(CLIP[k]=net('ph/v/'+k+(CVT?'.av1':'')+'.mp4?v=1').then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(e=>{delete CLIP[k];throw e}));
+function ahead1(q){let on=true;filmN++;pump();const off=()=>{if(on){on=false;filmN--;pumpSoon()}};q.then(off,off);setTimeout(off,15000);return q}
+const clip=k=>CLIP[k]||(CLIP[k]=ahead1(net('ph/v/'+k+(CVT?'.av1':'')+'.mp4?v=1',null,1)).then(b=>URL.createObjectURL(new Blob([b],{type:'video/mp4'}))).catch(e=>{delete CLIP[k];throw e}));
 const calm=()=>RM||saving();
 function vid(loop){const v=document.createElement('video');v.muted=v.defaultMuted=v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('aria-hidden','true');v.disablePictureInPicture=true;v.loop=!!loop;v.tabIndex=-1;return v}
 /* the clip takes over from the still, plays once and rests on its last frame; tap to see it again */
@@ -1019,7 +1022,7 @@ p13:{v:'canopy',h:90,p:4,f:54,t:['The coffin, in silk','丝帐下的棺椁'],s:[
 p153:{v:'jade',h:-72.5,p:-20,f:30,x:.53,t:['His seal and jade books','谥宝与玉册'],s:['In the film, the same stone Wang Jian sits behind the boxes that held his seal and his jade books.','影片中，王建石像前摆放着盛放谥宝和玉册的匣子。'],m:1}};
 let nt=null;const ntOn=()=>!!nt;
 /* fetched quietly once the view itself is sharp */
-function momReady(){const id=cur,M=MOM[id];if(!M||saving())return;setTimeout(function go(){if(cur!==id||nt)return;if(!sharpNow())return setTimeout(go,900);net('ph/v/'+M.v+'0.webp?v=1').catch(()=>{});if(!RM)clip(M.v).catch(()=>{})},1200)}
+function momReady(){const id=cur,M=MOM[id];if(!M||saving())return;setTimeout(function go(){if(cur!==id||nt)return;if(!sharpNow())return setTimeout(go,300);net('ph/v/'+M.v+(calm()?'1':'0')+'.webp?v=1',null,1).catch(()=>{}).then(()=>{if(!RM&&cur===id)clip(M.v).catch(()=>{})})},500)}
 function momView(M){const tall=W<H*.9,s=tall?Math.max(W/1280,H*.6/640):Math.max(W/1280,H/640),cx=W/2-(tall?((M.x||.5)-.5)*1280*s:0),cy=tall?H*.4:H/2,F=360/Math.tan(M.f/2*D2R)*s/1.125,u=((M.h/360+.75)%1+1)%1;
  return{s,cx,cy,tall,fov:Math.min(104,2*Math.atan(H/2/F)/D2R),yaw:yawOf(u,aCur)-Math.atan((cx-W/2)/F)/D2R,pitch:M.p+Math.atan((cy-H/2)/F)/D2R}}
 function openThen(self,done){const id=cur,M=MOM[id];if(!M||busy||nt||introOn)return done&&done();if(auto&&!self)setAuto(false);if(!self)insReady();
