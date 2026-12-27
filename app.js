@@ -94,7 +94,7 @@ l:[['腾蛇','东侧，从墓门数起第一尊，戴头盔。司掌火与惊恐
 ['青龙','东侧第五尊，戴头盔，护耳上翻。东方的守护神。','他的位置没有错：左青龙，右白虎，龙在东，虎在西，与更古老的中国墓葬一致。'],
 ['天一','东侧第六尊，戴尖顶冠，是十二神之首。','首领站在最里端，守着皇帝的长明灯，离王建像最近。'],
 ['天后','西侧，从墓门数起第一尊，头盔形似风帽。司掌后宫女眷之神。','名称是女性，形象却和其他各尊一样是武士。这也是一些学者怀疑这套定名的原因之一。'],
-['太阴','西侧第二尊，戴冠，顶上有圆髻。司掌月亮与隐秘之事。','陵墓本就应当隐藏起来，有他在，再合适不过。','根据冠式比对，属于推测。'],
+['太阴','西侧第二尊，蓄须，戴雕花冠，顶上有圆髻。司掌月亮与隐秘之事。','陵墓本就应当隐藏起来，有他在，再合适不过。'],
 ['玄武','西侧第三尊，头盔带护颈。北方的守护神，也与盗贼有关。','可惜他没能拦住盗墓者，早在考古发掘之前，这座墓就被盗过了。'],
 ['太常','西侧第四尊，戴雕花冠。司掌衣冠与宴饮。','他理应站在乐队旁边。有了他们，这里就是一座永不散席的宫殿。','根据冠式比对，属于推测。'],
 ['白虎','西侧第五尊，戴头盔。西方的守护神，也司掌兵器。','他与东侧第五位的青龙是一对，隔着棺椁遥遥相对。','这一侧一尊戴头盔的力士，俯拍。白虎目前还没有清晰的公开照片。'],
@@ -211,8 +211,9 @@ const PH={
  '3857':['伎乐','More musicians','The carvings run the full length of the platform.','A long film strip in stone.'],
  '3849':['石缸（长明灯）','Lamp vat','A big stone vat stands near the north end of the platform. It once held an oil lamp kept burning for the emperor.','An eternal flame, like the ones at war memorials today.'],
  '3840':['棺床','The coffin platform','The platform from the side: carved base, stone top slab, and the robbed, broken remains on top.','A table with an ornate base whose top has been ransacked.'],
- '3862':['王建像','Statue of Wang Jian','Red sandstone, about 86 cm tall: cap, long robe, jade belt. The museum says its face matches the way old histories describe him: high brows, broad forehead.','A portrait before photography: an attempt at what he really looked like.']};
-if(ZHM){for(const k in ZI)[INFO[k][1],INFO[k][2],INFO[k][3]]=ZI[k];for(const k in ZP)[PH[k][1],PH[k][2],PH[k][3]]=ZP[k]}
+ '3862':['王建像','Statue of Wang Jian','Red sandstone, about 86 cm tall: cap, long robe, jade belt. The museum says its face matches the way old histories describe him: high brows, broad forehead.','A portrait before photography: an attempt at what he really looked like.'],
+ wj:['王建像','Statue of Wang Jian','Red sandstone, about 86 cm tall: cap, long robe, jade belt. The museum says its face matches the way old histories describe him: high brows, broad forehead.','A portrait before photography: an attempt at what he really looked like.']};
+if(ZHM){for(const k in ZI)[INFO[k][1],INFO[k][2],INFO[k][3]]=ZI[k];ZP.wj=ZP['3862'];for(const k in ZP)[PH[k][1],PH[k][2],PH[k][3]]=ZP[k]}
 
 /* positions (separate from text) */
 const POS={p01:[0,-8],p02:[0,4],p03:[0,14],p04:[0,24],p05:[0,34],p06:[0,42],p07:[0,48],p08:[0,56],p09:[0,64],p10:[0,71],p11:[0,74],p12:[0,78],p13:[0,82],p14:[-2.6,86],p18:[2.6,86],p15:[-2.6,93],p153:[0,99]};
@@ -428,7 +429,7 @@ precision highp float;uniform sampler2D t;uniform float al;in vec2 v;out vec4 O;
 let depT=null,depB=null,walkIx=null,walkN=0;
 function depthIn(b){if(b)depB=b;if(!depB||depT||ctxLost)return;const t=mkTex(768,672,1);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,depB);
  const a=new Uint32Array(192*97*6);let k=0;for(let j=0;j<97;j++)for(let i=0;i<192;i++){const p=j*193+i,q=p+193;a[k++]=p;a[k++]=q;a[k++]=p+1;a[k++]=p+1;a[k++]=q;a[k++]=q+1}walkN=k;walkIx=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,walkIx);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,a,gl.STATIC_DRAW);depT=t}
-let rt=null,vao=null,arrowT=null,puckT=null;
+let rt=null,vao=null,arrowT=null,arrowL=null,puckT=null;
 function mkTex(w,h,lv,f){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,lv||1,gl.RGBA8,w,h);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,f?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
 function mkRT(w,h,lv,f){const t=mkTex(w,h,lv,f),b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(.035,.026,.02,1);gl.clear(gl.COLOR_BUFFER_BIT);return{t,b,w,h}}
 function addZ(r){r.z=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r.z);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,r.w,r.h);gl.bindFramebuffer(gl.FRAMEBUFFER,r.b);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,r.z);return r}
@@ -436,9 +437,10 @@ function rmRT(r){if(r){if(r.z)gl.deleteRenderbuffer(r.z);gl.deleteTexture(r.t);g
 function markTex(draw){const c=document.createElement('canvas');c.width=c.height=512;draw(c.getContext('2d'));const t=mkTex(512,512,10);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);if(ANI)gl.texParameterf(gl.TEXTURE_2D,ANI.TEXTURE_MAX_ANISOTROPY_EXT,anisoMax);return t}
 function initGL(){ANI=gl.getExtension('EXT_texture_filter_anisotropic');anisoMax=ANI?Math.min(8,gl.getParameter(ANI.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):1;vao=gl.createVertexArray();gl.bindVertexArray(vao);
  P={pano:prog(VS,PANO),port:prog(VS,PORT),hall:prog(VS,HALL),front:prog(VS,FRONT),path:prog(VS,PATH),blit:prog(VS,BLIT),comp:prog(VS,COMP),mark:prog(OVS,OFS),walk:prog(WVS,WFS),geo:prog(GVS,GFS)};wIx=null;for(const k in wM)delete wM[k];walkIx=null;depT=null;if(depB)depthIn();
- /* marks on the ground: a red seal that says where you can walk, readable on pale stone and on a dark floor */
- arrowT=markTex(x=>{x.translate(256,256);x.fillStyle='rgba(20,8,5,.34)';x.beginPath();x.arc(0,8,226,0,7);x.fill();x.fillStyle='#b32a1c';x.beginPath();x.arc(0,0,210,0,7);x.fill();x.strokeStyle='#fff6e8';x.lineWidth=12;x.beginPath();x.arc(0,0,184,0,7);x.stroke();
-  x.lineWidth=44;x.lineCap='butt';x.lineJoin='miter';x.beginPath();x.moveTo(-86,44);x.lineTo(0,-46);x.lineTo(86,44);x.stroke()});
+ /* marks on the ground: two chevrons pointing the way, pale with a soft shadow so they read on light stone and on a dark floor; red under the pointer */
+ const way=c=>markTex(x=>{x.translate(256,256);const g=x.createRadialGradient(0,0,20,0,0,250);g.addColorStop(0,'rgba(19,13,11,.62)');g.addColorStop(.62,'rgba(19,13,11,.4)');g.addColorStop(1,'rgba(19,13,11,0)');x.fillStyle=g;x.fillRect(-256,-256,512,512);x.lineCap='butt';x.lineJoin='miter';x.lineWidth=62;x.shadowColor='rgba(19,13,11,.75)';x.shadowBlur=16;
+  for(const[y,a]of[[100,.72],[-28,1]]){x.globalAlpha=a;x.strokeStyle=c;x.beginPath();x.moveTo(-158,y+72);x.lineTo(0,y-50);x.lineTo(158,y+72);x.stroke()}});
+ arrowT=way('#fbf3e4');arrowL=way('#d8351f');
  puckT=markTex(x=>{x.translate(256,256);x.strokeStyle='rgba(20,8,5,.45)';x.lineWidth=26;x.beginPath();x.arc(0,0,190,0,7);x.stroke();x.strokeStyle='#fff6e8';x.lineWidth=13;x.beginPath();x.arc(0,0,190,0,7);x.stroke();x.fillStyle='#b32a1c';x.beginPath();x.arc(0,0,30,0,7);x.fill()})}
 initGL();
 function use(p){gl.useProgram(p.p);return p.u}
@@ -574,7 +576,11 @@ const smoothW=x=>x*.55+smooth(x)*.45;
 /* a damped turn: always continuous, whatever happens to its goal */
 function spring(q,to,w,dt){const x=q.p-to,e=Math.exp(-w*dt),t=(q.v+w*x)*dt;q.p=to+(x+t)*e;q.v=(q.v-w*t)*e;return q.p}
 const ev4=id=>{const e=env(id);return[e.R,e.H,EYE,0]};
-function buildArrows(){arrows=[];lit=null;const s=S[cur],dist=Math.min(2.7,env(cur).R*.82);for(const t in s.links)arrows.push({to:t,ps:yawOf(s.links[t],aCur),d:dist,z:1})}
+function buildArrows(){arrows=[];lit=null;const s=S[cur],dist=Math.min(innerWidth<=700?3.7:2.9,env(cur).R*.82);for(const t in s.links)arrows.push({to:t,ps:yawOf(s.links[t],aCur),d:dist,z:1});forkUp()}
+/* where the way divides, each arrow stands at its own side of the coffin, well apart, and says where it leads */
+const FORK={p13:{u:0,p14:[-1,'West side','西侧'],p18:[1,'East side','东侧']}};let forks=[];
+function forkUp(){for(const f of forks)f.el.remove();forks=[];const F=FORK[cur];if(!F)return;const h=Math.atan(Math.tan(baseFov()*D2R/2)*innerWidth/innerHeight)/D2R,y=Math.min(44,h*(innerWidth<=700?.68:.86));for(const a of arrows){const k=F[a.to];if(!k)continue;a.ps=yawOf(F.u,aCur)+k[0]*y;a.d=innerWidth<=700?3.7:5.1;const el=document.createElement('span');el.className='fork';el.textContent=k[ZHM?2:1];document.body.appendChild(el);const p=a.ps*D2R,q=a.d+.95,l=Math.hypot(q,EYE);forks.push({el,a,v:[Math.sin(p)*q/l,-EYE/l,-Math.cos(p)*q/l]})}}
+function placeForks(){for(const f of forks){const q=project(f.v);f.el.style.visibility=q[2]?'visible':'hidden';f.el.style.opacity=arrowsOn;if(q[2])f.el.style.transform='translate3d('+q[0].toFixed(1)+'px,'+q[1].toFixed(1)+'px,0) translate(-50%,-100%)'}}
 const noteEl=$('note');let noteT=0;function note(t){noteEl.textContent=tr(t);noteEl.classList.add('on');clearTimeout(noteT);noteT=setTimeout(()=>noteEl.classList.remove('on'),5200)}
 const CH=[['神道','Spirit road',MAIN.slice(0,7)],['地宫','Inside the tomb',MAIN.slice(7)],['陵园','Garden path',RING]];
 const chapOf=id=>CH.findIndex(c=>c[2].includes(id));
@@ -634,11 +640,11 @@ p09:[{at:[790,262],ap:[745,230],s:1,t:['Why everything is curved','为何处处�
 p10:[{at:[420,190],ap:[815,205],s:1,t:['Mistaken for a lute platform','曾被误认作琴台'],d:'l'},{uv:[.28,.52],i:'board'},{uv:[.84,.49],i:'board'}],
 p11:[{at:[640,300],s:1,t:['Three rooms in a row','三室相连']},{uv:[.36,.5],i:'doors'}],
 p12:[{at:[812,300],s:1,t:['Built on the ground','建在地面上']},{at:[640,150],how:1},{at:[640,650],ph:'3839',g:'band',d:'r'}],
-p13:[{at:[600,520],in:'parts',s:2},{at:[636,350],ph:'3862',t:['Wang Jian himself','王建本人']},{at:[640,150],how:1},{uv:[.955,.75],in:'band',ph0:'3839'}],
+p13:[{at:[600,520],in:'parts',s:2},{at:[636,350],ph:'wj',t:['Wang Jian himself','王建本人']},{at:[640,150],how:1},{uv:[.955,.75],in:'band',ph0:'3839'}],
 p14:[{at:[860,520],s:1,t:['Who played what','谁演奏什么'],d:'l',g:'band'},{uv:[.79,.765],ph:'3855'},{uv:[.845,.775],ph:'3854'},{uv:[.905,.775],ph:'3841'}],
 p18:[{at:[430,560],ap:[500,500],s:1,t:['They lift the coffin','托起棺椁的人'],g:'guard'},{uv:[.31,.825],ph:'3860'},{uv:[.36,.67],ph:'3840'}],
 p15:[{at:[800,290],ap:[735,215],s:1,t:['A row of arches','一道道石券'],g:'how'},{at:[960,540],ph:'3849'},{uv:[.12,.79],ph:'3857'}],
-p153:[{at:[640,520],s:1,t:['Wang Jian','王建'],ph:'3862',keep:1},{uv:[.975,.675],ph:'3849'}],
+p153:[{at:[640,520],s:1,t:['Wang Jian','王建'],ph:'wj',keep:1},{uv:[.975,.675],ph:'3849'}],
 p192:[{at:[610,420],s:1,t:['A lap of the hill','绕土丘一圈'],g:'back'}],
 p20:[{at:[790,440],s:1,t:['Holding back the hill','挡住泥土'],g:'back'}],
 p21:[{at:[812,290],s:1,t:['All of it is man-made','全由人工堆成'],g:'back'}],
@@ -658,7 +664,7 @@ const pk=a=>a[ZHM?1:0];
 /* the first sentence or two in the label, the rest behind "Read on" */
 function cut(p){const a=ZHM?p.match(/[^。！？]+[。！？]?/g):p.split(/(?<=[.!?”])\s+(?=[A-Z0-9“])/),lim=ZHM?74:172;let s=a[0],i=1;if(a[1]&&(s+a[1]).length<=lim)s+=(ZHM?'':' ')+a[i++];return[s,a.slice(i).join(ZHM?'':' ')]}
 function noteOf(id,n){const s=S[id],o={t:'',p:'',m:'',a:'',ph:n.ph||'',g:n.g||''};
- if(n.how){o.t=pk(['Stone arches','石券']);o.p=pk(['They carry the weight of the mound down into the side walls.','它们把墓冢的重量传到两侧的墙壁上。']);o.g='how'}
+ if(n.how){o.t=pk(['Stone arches','石券']);o.p=pk(['Fourteen sandstone arches carry the weight of the mound down into the side walls. The ceiling was once painted sky blue and the walls red.','十四道红砂岩拱券撑起墓顶，把墓冢的重量传到两侧的墙壁上。当年券顶涂成天青色，壁面则是朱红色。']);o.g='how'}
  else if(n.in){const d=IN[n.in].o;o.t=n.in==='parts'?pk(['His coffin lay here','他的棺椁就在这里']):d.t;[o.p,o.m]=cut(d.p);o.g=n.in;if(n.s===2){o.m+=(o.m?'\n':'')+s.p;o.a=s.a}else o.a='',o.m+=(o.m?'\n':'')+d.w}
  else if(n.s){o.t=pk(n.t);[o.p,o.m]=cut((n.f||(x=>x))(s.p));o.a=s.a;if(n.ph)o.m+=(o.m?'\n':'')+PH[n.ph][2]}
  else if(n.i){const d=INFO[n.i];o.t=d[1];[o.p,o.m]=cut(d[2]);o.a=d[3]}
@@ -805,7 +811,7 @@ const cuEl=$('cu'),cuImg=$('cui'),cuF=$('cuf'),cuW=$('cuw');let cs=1,cx=0,cy=0,c
 cuImg.onload=()=>{cw0=cuImg.naturalWidth;ch0=cuImg.naturalHeight;fitCU();cuImg.classList.add('ok')};let cuK='';cuImg.onerror=()=>{if(cuK&&cuImg.src.includes('jsdelivr')){cuImg.src='ph/'+cuK+'.jpg?v=12';return}if(cuEl.classList.contains('on')){closeCU();note('That photo did not load. Check your connection, then try again.')}};cuF.onload=()=>cuF.classList.add('ok');
 function fitCU(){cbase=isPh()||W<H?Math.min(W/cw0,H/ch0):Math.min(W/cw0,H/ch0);cs=1;cx=cy=0;applyCU()}
 function openCU(k){const d=PH[k];if(!cuEl.classList.contains('on'))cuFrom=document.activeElement;for(const i of[cuImg,cuF]){i.classList.remove('ok');i.removeAttribute('src')}cuK=k;cuImg.src=net.at()+'ph/'+k+'.jpg?v=12';cuImg.alt=d[1];cuF.src=net.at()+'ph/full/'+k+'.webp?v=12';
- $('cuT').innerHTML=esc(d[1])+(ZHM?'':' <span lang="zh">'+esc(d[0])+'</span>');$('cuP').textContent=d[2];$('cuA').innerHTML='<b>'+tr('Picture it.')+'</b> '+esc(d[3]);cuEl.classList.add('on');modal(cuEl,true);$('cux').focus({preventScroll:true})}
+ $('cuT').innerHTML=esc(d[1])+(ZHM?'':' <span lang="zh">'+esc(d[0])+'</span>');$('cuP').textContent=d[2];$('cuA').innerHTML='<b>'+tr('Picture it.')+'</b> '+esc(d[3])+(k==='wj'?'<small>'+ARTC()+'</small>':'');cuEl.classList.add('on');modal(cuEl,true);$('cux').focus({preventScroll:true})}
 function closeCU(){if(!cuEl.classList.contains('on'))return;cuEl.classList.remove('on');modal(cuEl,false);dirty=true;wakeUp();if(cuFrom&&cuFrom.isConnected){quietFocus=true;cuFrom.focus({preventScroll:true});quietFocus=false}cuFrom=null}
 function applyCU(){const s=cbase*cs,w=cw0*s,h=ch0*s,up=isPh()?-Math.min(H*.16,Math.max(0,(H-h)/2-76))*clamp01(2-cs):0,mx=Math.max(0,(w-W)/2)+60,my=Math.max(0,(h-H)/2)+60;if(cs>1){cx=Math.max(-mx,Math.min(mx,cx));cy=Math.max(-my,Math.min(my,cy))}else cx=cy=0;for(const i of[cuImg,cuF]){i.style.width=cw0+'px';i.style.height=ch0+'px';i.style.transform=`translate(${-w/2+cx}px,${-h/2+cy+up}px) scale(${s})`}cuEl.classList.toggle('z',cs>1.05)}
 $('cux').onclick=closeCU;cuW.addEventListener('wheel',e=>{e.preventDefault();cs=Math.max(1,Math.min(6,cs*Math.exp(-e.deltaY*.0015)));applyCU()},{passive:false});
@@ -916,7 +922,7 @@ guard:{n:'His guardians',o:{t:'Twelve guardians',z:'十二神',i:'guards',p:'Six
  {t:'The Green Dragon',z:'青龙',p:'East side, fifth, in a helmet with its flaps turned up. The guardian of the east.',w:'He is on the correct side: the dragon stands to the east and the tiger to the west, as in much older Chinese tombs.'},
  {t:'The Great Unity',z:'天一',p:'East side, sixth, in a pointed crown. He is the chief of the twelve.',w:'The leader stands by the emperor’s lamp, at the far end, nearest the statue.'},
  {t:'The Queen of Heaven',z:'天后',p:'West side, first from the door, in a hood-like helmet. This spirit looks after the women of the palace.',w:'The name is a queen’s but the figure is a warrior like the rest. That is one reason some scholars doubt these names.'},
- {t:'The Great Shadow',z:'太阴',p:'West side, second, in a cap with a round bun. A spirit of the moon and of hidden things.',w:'A tomb is a place that is meant to stay hidden, so it helps to have him on the team.',n:'Matched by his cap. Best guess.'},
+ {t:'The Great Shadow',z:'太阴',p:'West side, second, bearded, in a carved cap with a round bun. A spirit of the moon and of hidden things.',w:'A tomb is a place that is meant to stay hidden, so it helps to have him on the team.'},
  {t:'The Dark Warrior',z:'玄武',p:'West side, third, in a helmet with a neck guard. The guardian of the north, linked with thieves.',w:'He did not stop them. The tomb was robbed long before it was dug up.'},
  {t:'The Great Constant',z:'太常',p:'West side, fourth, in a carved cap. He looks after robes, food and feasts.',w:'He belongs next to the band. Together they make this a palace that never closes.',n:'Matched by his cap. Best guess.'},
  {t:'The White Tiger',z:'白虎',p:'West side, fifth, in a helmet. The guardian of the west, and a spirit of weapons.',w:'He is the partner of the Green Dragon, who is fifth on the other side. They face each other across the coffin.',n:'A helmeted figure on this side, seen from above. No clear open photo of the White Tiger exists yet.'},
@@ -924,8 +930,9 @@ guard:{n:'His guardians',o:{t:'Twelve guardians',z:'十二神',i:'guards',p:'Six
 if(ZHM)for(const g in IN){const Z=ZN[g],D=IN[g];D.n=Z.n;[D.o.t,D.o.p,D.o.w]=Z.o;if(Z.g)D.g.forEach((q,i)=>q[0]=Z.g[i]);zSay(D.l,g==='guard'?['t','p','w','n']:['t','p','w'],Z.l)}
 IN.band.l.forEach((d,i)=>d.i='m'+(i+1));IN.guard.l.forEach((d,i)=>{d.i='g'+(i+1);d.x=62+(i%6)*124;d.y=i<6?207:-207});
 {const B=IN.band.l,q=[-124,-42,42,124];B.forEach((d,i)=>{if(i<4){d.x=-14;d.y=q[i]}else{const e=i<14,k=e?i-4:i-14;d.x=37+k*74.6;d.y=e?190:-190}})}
-const CRE={"m1":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03444"],"m2":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03443"],"m3":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03442"],"m4":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03441"],"m5":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03440"],"m6":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03439"],"m7":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03438"],"m8":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03437"],"m9":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03436"],"m10":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03435"],"m11":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03434"],"m12":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03433"],"m13":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03432"],"m14":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03431"],"m15":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03448"],"m16":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03452"],"m17":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03453"],"m18":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03454"],"m19":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03455"],"m20":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03456"],"m21":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03457"],"m22":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03459"],"m23":["Augustokremo","CC BY-SA 4.0","二十四伎乐图03460"],"m24":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03461"],"g4":["Augusthaiho","CC BY-SA 4.0","永陵力士03502"],"g5":["Augusthaiho","CC BY-SA 4.0","永陵力士03467"],"g6":["Augusthaiho","CC BY-SA 4.0","永陵力士03464"],"g7":["Augusthaiho","CC BY-SA 4.0","永陵力士03447"],"g8":["Augusthaiho","CC BY-SA 4.0","永陵力士03474"],"g9":["Augusthaiho","CC BY-SA 4.0","永陵力士03476"],"g10":["Augusthaiho","CC BY-SA 4.0","永陵力士03475"],"g12":["Augusthaiho","CC BY-SA 4.0","永陵棺床角落03482"],"room":["Yumeto","CC BY-SA 4.0","20250512_Middle_room_of_the_Yong_Ling"],"base":["Augusthaiho","CC BY-SA 4.0","永陵棺床角落03483"],"dragon":["Augusthaiho","CC BY-SA 4.0","王建墓棺床浮雕03478"],"phoenix":["Augusthaiho","CC BY-SA 4.0","王建墓棺床浮雕03450"],"slab":["Kcx36","CC BY-SA 4.0","王建墓棺床_02"],"steps":["Augusthaiho","CC BY-SA 4.0","永陵03468"],"coffin":["Augusthaiho","CC BY-SA 4.0","王建墓03424"],"goods":["Kcx36","CC BY-SA 4.0","王建墓棺床_01"],"hooks":["Augusthaiho","CC BY-SA 4.0","永陵铁构件03507"],"belt":["Yumeto","CC BY-SA 4.0","20250515_Jade_belt_in_the_Sichuan_Museum"],"front":["Augusthaiho","CC BY-SA 4.0","王建墓03446"],"guards":["Augusthaiho","CC BY-SA 4.0","永陵力士03467"]};
-const credit=k=>{const c=CRE[k];return c?`${ZHM?'摄影：':'Photo: '}<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[2])}.jpg" target="_blank" rel="noopener">${esc(c[0])}</a>, ${esc(c[1])}${ZHM?'，经裁切与调色':', cropped and toned'}`:tr('Photo taken for this tour')};
+const CRE={"m1":"ART","m2":"ART","m3":"ART","m4":"ART","m5":"ART","m6":"ART","m7":"ART","m8":"ART","m9":"ART","m10":"ART","m11":"ART","m12":"ART","m13":"ART","m14":"ART","m15":"ART","m16":"ART","m17":"ART","m18":"ART","m19":"ART","m20":"ART","m21":["Augusthaiho","CC BY-SA 4.0","二十四伎乐图03457"],"m22":"ART","m23":"ART","m24":"ART","g4":["Augusthaiho","CC BY-SA 4.0","永陵力士03502"],"g5":["Augusthaiho","CC BY-SA 4.0","永陵力士03467"],"g6":["Augusthaiho","CC BY-SA 4.0","永陵力士03464"],"g7":["Augusthaiho","CC BY-SA 4.0","永陵力士03447"],"g8":"ART","g9":["Augusthaiho","CC BY-SA 4.0","永陵力士03476"],"g10":["Augusthaiho","CC BY-SA 4.0","永陵力士03474"],"g12":["Augusthaiho","CC BY-SA 4.0","永陵棺床角落03482"],"room":["Yumeto","CC BY-SA 4.0","20250512_Middle_room_of_the_Yong_Ling"],"base":["Augusthaiho","CC BY-SA 4.0","永陵棺床角落03483"],"dragon":"ART","phoenix":["Augusthaiho","CC BY-SA 4.0","王建墓棺床浮雕03450"],"slab":["Kcx36","CC BY-SA 4.0","王建墓棺床_02"],"steps":["Augusthaiho","CC BY-SA 4.0","永陵03468"],"coffin":["Augusthaiho","CC BY-SA 4.0","王建墓03424"],"goods":["Kcx36","CC BY-SA 4.0","王建墓棺床_01"],"hooks":["Augusthaiho","CC BY-SA 4.0","永陵铁构件03507"],"belt":["Yumeto","CC BY-SA 4.0","20250515_Jade_belt_in_the_Sichuan_Museum"],"front":["Augusthaiho","CC BY-SA 4.0","王建墓03446"],"guards":["Augusthaiho","CC BY-SA 4.0","永陵力士03467"],"g1":"ART"};
+const ARTC=()=>`${ZHM?'摄影：':'Photo: '}<a href="https://mp.weixin.qq.com/s?__biz=MzI0OTE5MjM0OQ==&amp;mid=2655364069&amp;idx=1&amp;sn=ba10b44731ceae6f80fd55baf44e8daf" target="_blank" rel="noopener">锦阳轩主，北京交大古建筑</a>${ZHM?'，经调色':', toned'}`;
+const credit=k=>{const c=CRE[k];if(c==='ART')return ARTC();return c?`${ZHM?'摄影：':'Photo: '}<a href="https://commons.wikimedia.org/wiki/File:${encodeURIComponent(c[2])}.jpg" target="_blank" rel="noopener">${esc(c[0])}</a>, ${esc(c[1])}${ZHM?'，经裁切与调色':', cropped and toned'}`:tr('Photo taken for this tour')};
 const VB=[-62,-240,974,480];
 function bedPlan(){let s='',rs=7;const R=()=>(rs=(rs*16807)%2147483647)/2147483647,f=v=>v.toFixed(1);
  const rough=(x,y,w,h,j)=>{let p=[];const go=(ax,ay,bx,by)=>{const n=Math.max(3,Math.round(Math.hypot(bx-ax,by-ay)/17));for(let i=0;i<n;i++){const t=i/n,o=(R()-.5)*j;p.push(f(ax+(bx-ax)*t+(by!==ay?o:0))+' '+f(ay+(by-ay)*t+(bx!==ax?o:0)))}};go(x,y,x+w,y);go(x+w,y,x+w,y+h);go(x+w,y+h,x,y+h);go(x,y+h,x,y);return'M'+p.join('L')+'Z'};
@@ -953,7 +960,7 @@ function bedPlan(){let s='',rs=7;const R=()=>(rs=(rs*16807)%2147483647)/21474836
 const LIT={parts:[['base'],['dragon'],['band'],['slab'],['steps'],['rings'],['coffin'],['belt'],['goods'],['beasts'],['vat'],['hooks']]};
 let insEl=null,insG='parts',insK=-1,insFrom=null;
 /* a small copy shows at once, the full photograph fades in over it; both are asked of every server and kept on this device */
-const PIC={},pic=(k,sm,hi)=>{const p='ph/in/'+(sm?'s/':'')+k+'.webp?v=3';return PIC[p]||(PIC[p]=net(p,null,hi).then(b=>URL.createObjectURL(b)).catch(()=>{delete PIC[p];return p}))};
+const PIC={},pic=(k,sm,hi)=>{const p='ph/in/'+(sm?'s/':'')+k+'.webp?v=4';return PIC[p]||(PIC[p]=net(p,null,hi).then(b=>URL.createObjectURL(b)).catch(()=>{delete PIC[p];return p}))};
 const keysOf=g=>[IN[g].o,...IN[g].l].map(d=>d.i).filter(Boolean),inAll=async()=>{for(const g in IN){const L=keysOf(g);for(let i=0;i<L.length;i+=6)await Promise.all(L.slice(i,i+6).map(k=>pic(k,1)))}};
 let insAhead='';async function getAhead(g){if(insAhead===g)return;insAhead=g;await new Promise(r=>setTimeout(r,1500));for(const k of keysOf(g)){if(insAhead!==g||!insEl.classList.contains('on')){insAhead='';return}await pic(k)}}   /* while you read, the rest of the page comes in one by one */
 function insBuild(){insEl=document.createElement('section');insEl.className='ins';insEl.id='ins';insEl.setAttribute('role','dialog');insEl.setAttribute('aria-modal','true');insEl.setAttribute('aria-labelledby','insH');
@@ -986,7 +993,7 @@ function project(v){const x=v[0]*cyw+v[2]*syw,z1=-v[0]*syw+v[2]*cyw,y=v[1]*crp+z
 /* ---------- loop ---------- */
 let dpr=1,needSize=true,lastBase=0,over=true,sig='',lastT=0,lastAct=0,raf=0;
 function resize(){needSize=false;W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);rmRT(rt);rt=addZ(mkRT(canvas.width,canvas.height));
- const nb=baseFov();if(lastBase&&!introOn&&Math.abs(nb-lastBase)>.5)fov=Math.max(FMIN,Math.min(FMAX,fov*nb/lastBase));lastBase=nb;dirty=true;rects();if(cuEl.classList.contains('on'))fitCU()}
+ const nb=baseFov();if(lastBase&&!introOn&&Math.abs(nb-lastBase)>.5)fov=Math.max(FMIN,Math.min(FMAX,fov*nb/lastBase));lastBase=nb;dirty=true;if(cur&&!busy)buildArrows();rects();if(cuEl.classList.contains('on'))fitCU()}
 addEventListener('resize',()=>{needSize=true;wakeUp()});
 /* While you move, resolution may step down if this device misses its own rhythm. Standing still is always full quality, and it always climbs back. */
 let lvl=0,base=0,idleN=[],slowN=0,winN=0,goodN=0,upWait=240;const SC=[1,1,.88,.75];
@@ -1044,11 +1051,11 @@ function draw(now,still,force){if(!pA)return;setCam();const sc=still||force?1:SC
   gl.uniformMatrix3fv(u.M,false,[cyw,0,syw,-syw*srp,crp,cyw*srp,-syw*crp,-srp,cyw*crp]);
   gl.uniform4f(u.pj,1/pmx,p8,1/pmy,p9);gl.uniform2f(u.res,vw,vh);gl.uniform1f(u.hq,hq*(1-soft));gl.uniform1f(u.rA,rA);gl.uniform1f(u.rB,rB);gl.uniform1f(u.mixv,mixv);gl.uniform3fv(u.cam,camP);gl.uniform3fv(u.cB,cBp);gl.uniform4fv(u.eA,EA);gl.uniform4fv(u.eB,EB);tri();}
   if(arrowsOn>.01||puck){u=use(P.mark);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.uniform4f(u.pj,1/pmx,p8,1/pmy,p9);gl.uniform4f(u.rot,cyw,syw,crp,srp);gl.uniform1f(u.eye,EYE);
-  tex(0,arrowT,u.t);for(const a of arrows){gl.uniform4f(u.a,a.ps*D2R,a.d,(.38+.16*a.d)*(W<=700?1.08:1)*a.z,0);gl.uniform1f(u.al,arrowsOn*(a===lit?1:.9));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+  for(const a of arrows){tex(0,a===lit?arrowL:arrowT,u.t);gl.uniform4f(u.a,a.ps*D2R,a.d,Math.min(1.02,.42+.17*a.d)*(W<=700?1.05:1)*a.z,0);gl.uniform1f(u.al,arrowsOn*(1));gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
   if(puck){tex(0,puckT,u.t);gl.uniform4f(u.a,Math.atan2(puck[0],-puck[1]),Math.hypot(puck[0],puck[1]),.62,0);gl.uniform1f(u.al,.8);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}gl.disable(gl.BLEND)}}
  const S0=draw.s||1;u=use(P.comp);target(null);tex(0,rt.t,u.t);gl.uniform2f(u.res,canvas.width,canvas.height);gl.uniform2f(u.uvS,Math.round(rt.w*S0)/rt.w,Math.round(rt.h*S0)/rt.h);gl.uniform2f(u.tpx,1/(rt.w*S0),1/(rt.h*S0));gl.uniform2f(u.ctr,.5+cardS/2,.5+cardV/2);
  gl.uniform1f(u.off,Math.max(1,Math.min(2.4,rt.h*S0/2*pmy*D2R/(TW/360)*.5)));gl.uniform1f(u.k,mb>.004?0:(HD?.4:.62)*(1-.8*soft));gl.uniform1f(u.mb,mb);gl.uniform1f(u.dim,dim);gl.uniform1f(u.ind,ind);tri();
- over=false;if(pano){placeHots();draw.n=(draw.n||0)+1;if((still||draw.n%4===0)&&mapP.classList.contains('on'))updCone()}}
+ over=false;if(pano||forks.length){placeForks()}if(pano){placeHots();draw.n=(draw.n||0)+1;if((still||draw.n%4===0)&&mapP.classList.contains('on'))updCone()}}
 
 /* ---------- opening ---------- */
 introOn=!S[startId];lastBase=baseFov();fov=lastBase;const body=document.body;let asked=!!window.__go,opened=false;const bootAt=performance.now();
